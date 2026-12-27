@@ -3,6 +3,7 @@ package com.arprojects.tether.core.connection
 import android.content.Context
 import android.net.ConnectivityManager
 import android.os.SystemClock
+import com.arprojects.tether.core.adb.AdbClient
 import com.arprojects.tether.core.data.SshKeyStore
 import com.arprojects.tether.core.data.VpsStore
 import com.arprojects.tether.core.tunnel.TunnelClient
@@ -32,8 +33,10 @@ internal object ConnectionModule {
         tunnelClient: TunnelClient,
         vpsStore: VpsStore,
         keyStore: SshKeyStore,
+        adb: AdbClient,
     ): ConnectionManager = ConnectionManager(
         engine = ConnectionEngine(
+            adb = adb,
             tunnelClient = tunnelClient,
             vpsStore = vpsStore,
             keyStore = keyStore,
@@ -53,4 +56,28 @@ internal object ConnectionModule {
 
     @Provides
     fun controller(manager: ConnectionManager): ConnectionController = manager
+
+    @Provides
+    @Singleton
+    fun pairingNotifications(@ApplicationContext context: Context) = PairingNotifications(context)
+
+    @Provides
+    @Singleton
+    fun pairingManager(
+        @ApplicationContext context: Context,
+        notifications: PairingNotifications,
+        adb: AdbClient,
+    ): PairingManager = PairingManager(
+        adb = adb,
+        foregroundHost = object : ForegroundHost {
+            override fun canShowNotification() = notifications.isVisible()
+            override fun start() {
+                PairingService.start(context)
+            }
+        },
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+    )
+
+    @Provides
+    fun adbSetupController(manager: PairingManager): AdbSetupController = manager
 }

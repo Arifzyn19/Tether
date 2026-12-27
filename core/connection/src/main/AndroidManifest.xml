@@ -16,6 +16,14 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Menjaga tunnel SSH ke VPS milik user selama user menyalakannya." />
         </service>
+        <service
+            android:name=".PairingService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Menerima kode pairing Debugging nirkabel lewat notifikasi saat user berada di Pengaturan." />
+        </service>
     </application>
 
 </manifest>

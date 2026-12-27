@@ -27,10 +27,11 @@ fun TetherDialog(
     onConfirm: () -> Unit,
     dismissText: String,
     onDismiss: () -> Unit,
+    isConfirmEnabled: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Dialog(onDismissRequest = onDismiss) {
-        DialogSurface(title, confirmText, onConfirm, dismissText, onDismiss, content)
+        DialogSurface(title, confirmText, onConfirm, dismissText, onDismiss, isConfirmEnabled, content)
     }
 }
 
@@ -41,6 +42,7 @@ private fun DialogSurface(
     onConfirm: () -> Unit,
     dismissText: String,
     onDismiss: () -> Unit,
+    isConfirmEnabled: Boolean,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
@@ -65,7 +67,7 @@ private fun DialogSurface(
             content()
         }
         Column(verticalArrangement = Arrangement.spacedBy(TetherSpacing.sm)) {
-            TetherButton(text = confirmText, onClick = onConfirm)
+            TetherButton(text = confirmText, onClick = onConfirm, enabled = isConfirmEnabled)
             TetherButton(text = dismissText, onClick = onDismiss, style = TetherButtonStyle.Secondary)
         }
     }
@@ -81,6 +83,7 @@ private fun TetherDialogPreview() {
             onConfirm = {},
             dismissText = "Batal",
             onDismiss = {},
+            isConfirmEnabled = true,
         ) {
             Text("Key di HP ini ikut dihapus.", color = TetherTheme.colors.textSecondary)
         }

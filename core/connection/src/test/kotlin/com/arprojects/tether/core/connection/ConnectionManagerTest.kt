@@ -2,6 +2,7 @@ package com.arprojects.tether.core.connection
 
 import com.arprojects.tether.core.data.SshKeyStore
 import com.arprojects.tether.core.data.VpsStore
+import com.arprojects.tether.core.model.AdbError
 import com.arprojects.tether.core.model.ConnectionProblem
 import com.arprojects.tether.core.model.ConnectionState
 import com.arprojects.tether.core.model.HostKey
@@ -39,6 +40,7 @@ class ConnectionManagerTest {
     private val network = MutableStateFlow<Long?>(WIFI)
     private val tunnel = FakeTunnelClient()
     private val host = FakeForegroundHost()
+    private val adb = FakeAdbClient()
 
     @Test
     fun `tanpa setup selesai status belum disetel`() = runTest {
@@ -177,10 +179,45 @@ class ConnectionManagerTest {
         assertTrue(manager.current() is ConnectionState.Connected)
     }
 
+    @Test
+    fun `ADB disiapkan sebelum tunnel dibuka`() = runTest {
+        adb.isReady = false
+        val gate = CompletableDeferred<Unit>()
+        adb.enableGate = gate
+        val manager = manager()
+        manager.connect()
+        assertEquals(ConnectionState.PreparingAdb, manager.current())
+        assertEquals(0, tunnel.attempts)
+        gate.complete(Unit)
+        assertTrue(manager.current() is ConnectionState.Connected)
+    }
+
+    @Test
+    fun `ADB yang gagal disiapkan meminta tindakan`() = runTest {
+        adb.isReady = false
+        adb.enableError = AdbError.PairingRequired
+        val manager = manager()
+        manager.connect()
+        assertEquals(problem(ConnectionProblem.AdbNotReady(AdbError.PairingRequired)), manager.current())
+        assertEquals(0, tunnel.attempts)
+    }
+
+    @Test
+    fun `mode TCP yang hilang diaktifkan lagi saat menyambung ulang`() = runTest {
+        val manager = manager()
+        manager.connect()
+        manager.current()
+        adb.isReady = false
+        network.value = CELLULAR
+        assertTrue(manager.current() is ConnectionState.Connected)
+        assertEquals(1, adb.enables)
+    }
+
     private fun problem(problem: ConnectionProblem) = ConnectionState.ActionRequired(problem)
 
     private fun TestScope.manager() = ConnectionManager(
         engine = ConnectionEngine(
+            adb = adb,
             tunnelClient = tunnel,
             vpsStore = store,
             keyStore = keyStore,
@@ -236,7 +273,7 @@ private class FakeTunnelClient : TunnelClient {
     }
 }
 
-private class FakeForegroundHost : ForegroundHost {
+internal class FakeForegroundHost : ForegroundHost {
     var visible = true
     var starts = 0
     override fun canShowNotification() = visible

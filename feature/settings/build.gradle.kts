@@ -7,6 +7,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.core.adb)
     implementation(projects.core.connection)
     implementation(projects.core.data)
     implementation(projects.core.tunnel)

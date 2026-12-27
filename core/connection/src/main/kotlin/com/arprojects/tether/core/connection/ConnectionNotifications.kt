@@ -35,7 +35,7 @@ internal class ConnectionNotifications(private val context: Context) {
         .setSmallIcon(R.drawable.ic_notification)
         .setContentTitle(context.getString(state.titleRes))
         .setContentText((state as? ConnectionState.Reconnecting)?.cause?.message(context))
-        .setContentIntent(openApp())
+        .setContentIntent(context.openAppIntent())
         .setOngoing(true)
         .setOnlyAlertOnce(true)
         .setShowWhen(false)
@@ -54,7 +54,7 @@ internal class ConnectionNotifications(private val context: Context) {
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.connection_action_required))
             .setContentText(context.getString(problem.messageRes))
-            .setContentIntent(openApp())
+            .setContentIntent(context.openAppIntent())
             .setAutoCancel(true)
             .build()
         manager.notify(PROBLEM_NOTIFICATION_ID, notification)
@@ -64,11 +64,6 @@ internal class ConnectionNotifications(private val context: Context) {
 
     private fun channel(id: String, nameRes: Int, importance: Int) =
         NotificationChannel(id, context.getString(nameRes), importance).apply { setShowBadge(false) }
-
-    private fun openApp(): PendingIntent? =
-        context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
-            PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE)
-        }
 
     private fun serviceIntent(action: String): PendingIntent = PendingIntent.getService(
         context,

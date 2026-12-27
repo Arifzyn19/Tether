@@ -3,7 +3,10 @@ package com.arprojects.tether.feature.setup
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.arprojects.tether.core.adb.AdbClient
+import com.arprojects.tether.core.connection.AdbSetupController
 import com.arprojects.tether.core.connection.ConnectionController
+import com.arprojects.tether.core.connection.PairingState
 import com.arprojects.tether.core.data.SshKeyStore
 import com.arprojects.tether.core.data.VpsStore
 import com.arprojects.tether.core.model.DEFAULT_REMOTE_PORT
@@ -27,6 +30,9 @@ import kotlinx.coroutines.launch
 /** Nama argumen navigasi: mulai dari formulir walau VPS sudah tersimpan. */
 const val EDIT_VPS_ARGUMENT = "editVps"
 
+/** Nama argumen navigasi: VPS sudah beres, langsung ke langkah ADB. */
+const val ADB_ONLY_ARGUMENT = "adbOnly"
+
 @HiltViewModel
 class SetupViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
@@ -34,6 +40,8 @@ class SetupViewModel @Inject constructor(
     private val keyStore: SshKeyStore,
     private val tunnelClient: TunnelClient,
     private val controller: ConnectionController,
+    private val adb: AdbClient,
+    private val adbSetup: AdbSetupController,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow<SetupUiState>(SetupUiState.Loading)
@@ -44,12 +52,16 @@ class SetupViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             val config = vpsStore.profile.first()?.config
-            if (config == null || savedStateHandle.get<Boolean>(EDIT_VPS_ARGUMENT) == true) {
-                _state.value = SetupUiState.Form(config)
-            } else {
-                showInstall(config)
+            when {
+                config == null || savedStateHandle.get<Boolean>(EDIT_VPS_ARGUMENT) == true ->
+                    _state.value = SetupUiState.Form(config)
+
+                savedStateHandle.get<Boolean>(ADB_ONLY_ARGUMENT) == true -> showAdb()
+
+                else -> showInstall(config)
             }
         }
+        viewModelScope.launch { adbSetup.state.collect(::onPairingChanged) }
     }
 
     fun onEvent(event: SetupEvent) {
@@ -59,6 +71,13 @@ class SetupViewModel @Inject constructor(
             is SetupEvent.ApproveHostKey -> startTest(approve = event.hostKey)
             SetupEvent.RejectHostKey -> updateTest(TestState.Idle)
             SetupEvent.BackToForm -> backToForm()
+            SetupEvent.StartPairing -> adbSetup.startPairing()
+            SetupEvent.CancelPairing -> adbSetup.cancel()
+            is SetupEvent.ActivateAdb -> adbSetup.activate(event.port.trim().toIntOrNull()?.takeIf { it in 1..65535 })
+            SetupEvent.Connect -> {
+                controller.connect()
+                _state.value = SetupUiState.Done
+            }
         }
     }
 
@@ -105,7 +124,7 @@ class SetupViewModel @Inject constructor(
             when (error) {
                 null -> {
                     vpsStore.markVerified()
-                    _state.value = SetupUiState.Done
+                    showAdb()
                 }
 
                 is TunnelError.HostKeyUnknown -> updateTest(TestState.ConfirmHostKey(error.offered, previous = null))
@@ -113,6 +132,31 @@ class SetupViewModel @Inject constructor(
                 else -> updateTest(TestState.Failed(error))
             }
         }
+    }
+
+    private suspend fun showAdb() {
+        when {
+            adb.isTcpReady() -> showFinish()
+
+            // Sisa dari setup sebelumnya, padahal mode TCP sudah mati lagi.
+            adbSetup.state.value == PairingState.Ready -> {
+                adbSetup.cancel()
+                _state.value = SetupUiState.Adb(PairingState.Idle)
+            }
+
+            else -> _state.value = SetupUiState.Adb(adbSetup.state.value)
+        }
+    }
+
+    private suspend fun onPairingChanged(pairing: PairingState) {
+        if (_state.value !is SetupUiState.Adb) return
+        // Status Ready tidak direset di sini, karena notifikasi hasilnya membaca status yang sama.
+        if (pairing == PairingState.Ready) showFinish() else _state.value = SetupUiState.Adb(pairing)
+    }
+
+    private suspend fun showFinish() {
+        val config = vpsStore.profile.first()?.config ?: return
+        _state.value = SetupUiState.Finish(config.adbCommand)
     }
 
     private fun backToForm() {

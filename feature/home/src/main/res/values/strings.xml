@@ -3,6 +3,7 @@
     <string name="home_settings">Pengaturan</string>
     <string name="home_not_configured_hint">Siapkan VPS sekali. Setelah itu cukup satu tombol.</string>
     <string name="home_run_on_vps">Jalankan di VPS</string>
+    <string name="home_approve_debugging">Saat pertama kali, setujui izin debugging untuk VPS di layar HP ini.</string>
 
     <string name="home_action_setup">Mulai</string>
     <string name="home_action_connect">Sambungkan</string>
@@ -11,4 +12,6 @@
     <string name="home_action_reinstall_key">Pasang ulang key</string>
     <string name="home_action_check_fingerprint">Periksa fingerprint</string>
     <string name="home_action_allow_notifications">Izinkan notifikasi</string>
+    <string name="home_action_open_developer_options">Buka opsi pengembang</string>
+    <string name="home_action_setup_adb">Siapkan ADB</string>
 </resources>

@@ -19,4 +19,5 @@ sealed interface ConnectionProblem {
     data object HostKeyNotApproved : ConnectionProblem
     data object HostKeyChanged : ConnectionProblem
     data object NotificationsDisabled : ConnectionProblem
+    data class AdbNotReady(val error: AdbError) : ConnectionProblem
 }

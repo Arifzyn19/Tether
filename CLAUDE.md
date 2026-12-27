@@ -4,7 +4,7 @@ Aplikasi Android yang membuat VPS milik user bisa mengontrol HP milik user lewat
 
 - Package: `com.arprojects.tether`
 - Spesifikasi lengkap dan daftar phase: `PROMPT-SAMBUNG.md`. "Sambung" di sana adalah nama kerja lama; nama finalnya Tether.
-- Kerjakan hanya phase yang diminta. Status: kode Phase 0 dan 1 selesai; Phase 1 menunggu uji di HP dan VPS asli.
+- Kerjakan hanya phase yang diminta. Status: kode Phase 0 sampai 2 selesai dan alurnya lolos di emulator Android 13; semuanya menunggu uji di HP dan VPS asli.
 
 Prinsip: setup sekali, sesudahnya satu tombol. Tanpa backend, akun, analytics, iklan, atau root. Satu HP ke satu VPS, Android 11+.
 
@@ -44,6 +44,13 @@ Konfigurasi build bersama ada di `build-logic` (plugin `tether.*`), versi di `gr
 - Di Android nama provider "BC" dipakai BouncyCastle terpotong. `SshjTunnelClient` menggantinya dengan versi lengkap.
 - Jangan pakai `Channel.reject` dari sshj: pesannya cacat dan OpenSSH memutus seluruh sesi. Lihat `LocalServiceForwarder`.
 - OpenSSH bawaan bisa menahan port remote berjam-jam setelah HP hilang mendadak. Skrip di `VpsScripts` memasang `ClientAliveInterval` khusus akun Tether; user sendiri yang menjalankannya.
+- `ClientAliveInterval` baru bekerja jika VPS diam. `adb connect` yang diulang-ulang ke port mati menahan port itu terus.
+- Jangan pakai `AbsAdbConnectionManager`, `AdbStream.open` tanpa batas waktu, atau `Builder.connect` dari libadb-android; ketiganya cacat. `LibadbClient` menilai hasil dari port TCP, bukan dari balasan library.
+- libadb-android menyimpan konteks TLS secara statis bersama key pertama, jadi key ADB tidak boleh diganti selama proses hidup. Karena itu Reset tidak menghapusnya.
+- `PairingConnectionCtx.close` hanya boleh dipanggil sekali; dua kali merusak memori native.
+- Saat WiFi lepas, Debugging nirkabel ikut mati. adbd tetap hidup hanya jika Debugging USB menyala.
+- Sejak Android 17, mDNS butuh izin `ACCESS_LOCAL_NETWORK`.
+- Emulator selalu membuka port 5555, jadi uji mode TCP di sana dengan port lain.
 - Tanpa notifikasi yang terlihat, `ConnectionManager` menolak menyambung.
 - Rute navigasi tidak boleh `private`; serializer-nya dicari lewat refleksi dan aplikasi akan crash.
 

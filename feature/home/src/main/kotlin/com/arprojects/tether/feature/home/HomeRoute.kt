@@ -19,6 +19,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.arprojects.tether.core.adb.openDeveloperOptions
+import com.arprojects.tether.core.model.AdbError
 import com.arprojects.tether.core.model.ConnectionProblem
 import com.arprojects.tether.core.model.ConnectionState
 
@@ -27,6 +29,7 @@ fun HomeRoute(
     appName: String,
     onOpenSettings: () -> Unit,
     onOpenSetup: () -> Unit,
+    onOpenAdbSetup: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -65,6 +68,13 @@ fun HomeRoute(
                     ConnectionProblem.HostKeyNotApproved,
                     ConnectionProblem.HostKeyChanged,
                     -> onOpenSetup()
+
+                    ConnectionProblem.AdbNotReady(AdbError.ServiceNotFound) -> {
+                        viewModel.disconnect()
+                        context.openDeveloperOptions()
+                    }
+
+                    is ConnectionProblem.AdbNotReady -> onOpenAdbSetup()
                 }
             }
         },

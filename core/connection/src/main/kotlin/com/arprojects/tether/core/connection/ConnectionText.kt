@@ -2,6 +2,7 @@ package com.arprojects.tether.core.connection
 
 import android.content.Context
 import androidx.annotation.StringRes
+import com.arprojects.tether.core.model.AdbError
 import com.arprojects.tether.core.model.ConnectionProblem
 import com.arprojects.tether.core.model.ConnectionState
 import com.arprojects.tether.core.model.TunnelError
@@ -26,6 +27,29 @@ val ConnectionProblem.messageRes: Int
         ConnectionProblem.HostKeyNotApproved -> R.string.connection_problem_host_key_not_approved
         ConnectionProblem.HostKeyChanged -> R.string.connection_problem_host_key_changed
         ConnectionProblem.NotificationsDisabled -> R.string.connection_problem_notifications_disabled
+        is ConnectionProblem.AdbNotReady -> error.messageRes
+    }
+
+@get:StringRes
+val AdbError.messageRes: Int
+    get() = when (this) {
+        AdbError.ServiceNotFound -> R.string.adb_error_service_not_found
+        AdbError.LocalNetworkDenied -> R.string.adb_error_local_network_denied
+        AdbError.Unreachable -> R.string.adb_error_unreachable
+        AdbError.PairingRequired -> R.string.adb_error_pairing_required
+        AdbError.PairingRejected -> R.string.pairing_notice_rejected
+        AdbError.TcpNotStarted -> R.string.adb_error_tcp_not_started
+        AdbError.TcpStillOn -> R.string.adb_error_tcp_still_on
+    }
+
+@get:StringRes
+val PairingState.WaitingForCode.messageRes: Int
+    get() = when (notice) {
+        null -> if (port == null) R.string.pairing_waiting_dialog else R.string.pairing_waiting_code
+        PairingNotice.InvalidReply -> R.string.pairing_notice_invalid
+        PairingNotice.PortNeeded -> R.string.pairing_notice_port_needed
+        PairingNotice.Rejected -> R.string.pairing_notice_rejected
+        PairingNotice.Unreachable -> R.string.pairing_notice_unreachable
     }
 
 fun TunnelError.message(context: Context): String = when (this) {

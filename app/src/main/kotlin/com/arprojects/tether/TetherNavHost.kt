@@ -23,9 +23,9 @@ import kotlinx.serialization.Serializable
 @Serializable
 internal data object Home
 
-/** Nama [editVps] dibaca SetupViewModel lewat `EDIT_VPS_ARGUMENT`. */
+/** Nama argumennya dibaca SetupViewModel lewat `EDIT_VPS_ARGUMENT` dan `ADB_ONLY_ARGUMENT`. */
 @Serializable
-internal data class Setup(val editVps: Boolean = false)
+internal data class Setup(val editVps: Boolean = false, val adbOnly: Boolean = false)
 
 @Serializable
 internal data object Settings
@@ -44,6 +44,7 @@ fun TetherNavHost(navController: NavHostController = rememberNavController()) {
                 appName = stringResource(R.string.app_name),
                 onOpenSettings = { navController.openOnce(Settings) },
                 onOpenSetup = { navController.openOnce(Setup()) },
+                onOpenAdbSetup = { navController.openOnce(Setup(adbOnly = true)) },
             )
         }
         composable<Setup> {
@@ -56,6 +57,7 @@ fun TetherNavHost(navController: NavHostController = rememberNavController()) {
             SettingsRoute(
                 onBack = { navController.popBackStack<Home>(inclusive = false) },
                 onEditVps = { navController.openOnce(Setup(editVps = true)) },
+                onSetupAdb = { navController.openOnce(Setup(adbOnly = true)) },
                 onExit = { exit ->
                     navController.popBackStack<Home>(inclusive = false)
                     if (exit == SettingsExit.ToSetup) navController.openOnce(Setup())

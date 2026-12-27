@@ -24,4 +24,9 @@ internal object DataModule {
     @Singleton
     fun sshKeyStore(@ApplicationContext context: Context): SshKeyStore =
         EncryptedSshKeyStore(File(context.noBackupFilesDir, "ssh_key"))
+
+    @Provides
+    @Singleton
+    fun adbKeyStore(@ApplicationContext context: Context): AdbKeyStore =
+        EncryptedAdbKeyStore(File(context.noBackupFilesDir, "adb_key"))
 }

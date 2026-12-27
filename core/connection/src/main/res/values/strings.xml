@@ -12,13 +12,37 @@
     <string name="connection_error_host_not_found">Alamat VPS tidak ditemukan.</string>
     <string name="connection_error_host_unreachable">VPS tidak merespons.</string>
     <string name="connection_error_connection_lost">Koneksi ke VPS terputus.</string>
-    <string name="connection_error_remote_port_busy">Port %1$s di VPS masih dipakai. Biasanya lepas sendiri dalam dua menit.</string>
+    <string name="connection_error_remote_port_busy">Port %1$s di VPS masih dipakai sesi lama. Biasanya lepas dalam dua menit, asalkan adb di VPS tidak dijalankan dulu.</string>
 
     <string name="connection_problem_key_rejected">VPS menolak key dari HP ini.</string>
     <string name="connection_problem_key_missing">Key di HP ini tidak ada atau tidak bisa dibaca.</string>
     <string name="connection_problem_host_key_not_approved">Fingerprint VPS belum disetujui.</string>
     <string name="connection_problem_host_key_changed">Identitas VPS berubah, jadi koneksi diblokir.</string>
     <string name="connection_problem_notifications_disabled">Izinkan notifikasi agar koneksi selalu terlihat dan bisa diputus.</string>
+
+    <string name="adb_error_service_not_found">Debugging nirkabel tidak ditemukan. Sambungkan HP ke WiFi, nyalakan Debugging nirkabel, lalu coba lagi.</string>
+    <string name="adb_error_local_network_denied">Izin jaringan lokal belum diberikan, jadi port debugging tidak bisa dicari otomatis.</string>
+    <string name="adb_error_unreachable">Debugging di HP ini tidak merespons.</string>
+    <string name="adb_error_pairing_required">Tether belum dipasangkan dengan debugging di HP ini.</string>
+    <string name="adb_error_tcp_not_started">Port ADB tidak kunjung terbuka. Matikan lalu nyalakan lagi Debugging nirkabel, lalu coba lagi.</string>
+    <string name="adb_error_tcp_still_on">Port ADB masih terbuka. Restart HP untuk menutupnya.</string>
+
+    <string name="pairing_channel">Kode pairing</string>
+    <string name="pairing_waiting_title">Menunggu kode pairing</string>
+    <string name="pairing_waiting_dialog">Buka Debugging nirkabel, lalu pilih sambungkan perangkat dengan kode.</string>
+    <string name="pairing_waiting_code">Balas dengan 6 angka kode yang tampil di layar.</string>
+    <string name="pairing_notice_invalid">Belum cocok. Isi 6 angka kode, atau port dan kode, contoh 37123 482910.</string>
+    <string name="pairing_notice_port_needed">Port tidak ditemukan otomatis. Isi port dan kode, contoh 37123 482910.</string>
+    <string name="pairing_notice_rejected">Kode salah atau dialognya sudah tertutup. Cek lagi kode di dialognya, lalu balas ulang.</string>
+    <string name="pairing_notice_unreachable">Port pairing tertutup. Biarkan dialog kode terbuka saat membalas.</string>
+    <string name="pairing_reply">Isi kode</string>
+    <string name="pairing_reply_code">6 angka kode</string>
+    <string name="pairing_reply_port_and_code">Port dan kode</string>
+    <string name="pairing_cancel">Batalkan</string>
+    <string name="pairing_working_title">Mengaktifkan ADB</string>
+    <string name="pairing_ready_title">ADB siap</string>
+    <string name="pairing_ready_body">Kembali ke Tether untuk menyambungkan.</string>
+    <string name="pairing_failed_title">ADB belum aktif</string>
 
     <string name="connection_channel_status">Status koneksi</string>
     <string name="connection_channel_problem">Butuh tindakan</string>

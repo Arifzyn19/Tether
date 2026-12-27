@@ -1,5 +1,6 @@
 package com.arprojects.tether.feature.setup
 
+import com.arprojects.tether.core.connection.PairingState
 import com.arprojects.tether.core.model.HostKey
 import com.arprojects.tether.core.model.TunnelError
 import com.arprojects.tether.core.model.VpsConfig
@@ -17,6 +18,10 @@ sealed interface SetupUiState {
         val test: TestState = TestState.Idle,
     ) : SetupUiState
 
+    data class Adb(val pairing: PairingState) : SetupUiState
+
+    data class Finish(val adbCommand: String) : SetupUiState
+
     data object Done : SetupUiState
 }
 
@@ -33,4 +38,8 @@ sealed interface SetupEvent {
     data class ApproveHostKey(val hostKey: HostKey) : SetupEvent
     data object RejectHostKey : SetupEvent
     data object BackToForm : SetupEvent
+    data object StartPairing : SetupEvent
+    data object CancelPairing : SetupEvent
+    data class ActivateAdb(val port: String) : SetupEvent
+    data object Connect : SetupEvent
 }

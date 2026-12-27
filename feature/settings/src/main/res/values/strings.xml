@@ -13,6 +13,15 @@
     <string name="settings_remote_port_save">Simpan</string>
 
     <string name="settings_reset_title">Reset Tether?</string>
-    <string name="settings_reset_body">Koneksi diputus, lalu VPS dan key dihapus dari HP ini. Key di VPS tidak ikut terhapus. Salin dan jalankan perintah ini di VPS untuk mencabutnya.</string>
+    <string name="settings_reset_body">Koneksi diputus, lalu VPS dan key dihapus dari HP ini. Key di VPS dan izin debugging Tether di HP ini tidak ikut terhapus. Salin dan jalankan perintah ini di VPS untuk mencabutnya.</string>
     <string name="settings_reset_confirm">Reset</string>
+
+    <string name="settings_adb_setup">Siapkan ADB</string>
+    <string name="settings_adb_off_summary">Port 5555 tertutup</string>
+    <string name="settings_adb_turn_off">Matikan ADB TCP</string>
+    <string name="settings_adb_on_summary">Port 5555 terbuka, juga untuk perangkat di WiFi yang sama</string>
+    <string name="settings_adb_title">Matikan ADB TCP?</string>
+    <string name="settings_adb_body">Koneksi ke VPS diputus dan port 5555 ditutup. Perangkat lain di WiFi yang sama tidak bisa lagi mencoba menyambung ke port itu. Menyambungkan lagi nanti membutuhkan WiFi dan Debugging nirkabel.</string>
+    <string name="settings_adb_confirm">Matikan</string>
+    <string name="settings_adb_working">Mematikan</string>
 </resources>

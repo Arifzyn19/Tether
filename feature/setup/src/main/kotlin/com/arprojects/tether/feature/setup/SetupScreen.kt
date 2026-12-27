@@ -24,6 +24,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import com.arprojects.tether.core.connection.PairingState
 import com.arprojects.tether.core.connection.message
 import com.arprojects.tether.core.designsystem.component.CommandField
 import com.arprojects.tether.core.designsystem.component.TetherButton
@@ -33,21 +34,26 @@ import com.arprojects.tether.core.designsystem.component.TetherTopBar
 import com.arprojects.tether.core.designsystem.component.ThemePreviews
 import com.arprojects.tether.core.designsystem.theme.TetherSpacing
 import com.arprojects.tether.core.designsystem.theme.TetherTheme
+import com.arprojects.tether.core.model.AdbError
 import com.arprojects.tether.core.model.DEFAULT_SSH_PORT
 import com.arprojects.tether.core.model.HostKey
 import com.arprojects.tether.core.model.TunnelError
 import com.arprojects.tether.core.model.VpsConfig
 import com.arprojects.tether.core.model.VpsField
 
-private const val STEP_COUNT = 2
+private const val STEP_COUNT = 4
+private const val INSTALL_ADB_COMMAND = "sudo apt update && sudo apt install -y adb"
 private const val HOST_EXAMPLE = "203.0.113.7"
 private const val USERNAME_EXAMPLE = "tether"
 
 @Composable
 fun SetupScreen(
     state: SetupUiState,
+    isUsbDebuggingOn: Boolean,
     onEvent: (SetupEvent) -> Unit,
     onBack: () -> Unit,
+    onOpenDeveloperOptions: () -> Unit,
+    onOpenNotificationSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -67,6 +73,10 @@ fun SetupScreen(
             } else {
                 InstallStep(state, onEvent)
             }
+
+            is SetupUiState.Adb -> AdbStep(state.pairing, onEvent, onOpenDeveloperOptions, onOpenNotificationSettings)
+
+            is SetupUiState.Finish -> FinishStep(state, isUsbDebuggingOn, onEvent, onOpenDeveloperOptions)
         }
     }
 }
@@ -151,6 +161,34 @@ private fun ColumnScope.InstallStep(state: SetupUiState.Install, onEvent: (Setup
 }
 
 @Composable
+private fun ColumnScope.FinishStep(
+    state: SetupUiState.Finish,
+    isUsbDebuggingOn: Boolean,
+    onEvent: (SetupEvent) -> Unit,
+    onOpenDeveloperOptions: () -> Unit,
+) {
+    StepContent(step = 4, title = stringResource(R.string.setup_finish_title)) {
+        if (!isUsbDebuggingOn) {
+            Text(text = stringResource(R.string.setup_finish_usb_off), color = TetherTheme.colors.error)
+        }
+        SecondaryText(stringResource(R.string.setup_finish_wifi))
+        Labeled(stringResource(R.string.setup_finish_install)) { CommandField(command = INSTALL_ADB_COMMAND) }
+        Labeled(stringResource(R.string.setup_finish_connect)) { CommandField(command = state.adbCommand) }
+        SecondaryText(stringResource(R.string.setup_finish_approve))
+    }
+    StepActions {
+        TetherButton(text = stringResource(R.string.setup_finish_action), onClick = { onEvent(SetupEvent.Connect) })
+        if (!isUsbDebuggingOn) {
+            TetherButton(
+                text = stringResource(R.string.setup_adb_open_options),
+                style = TetherButtonStyle.Secondary,
+                onClick = onOpenDeveloperOptions,
+            )
+        }
+    }
+}
+
+@Composable
 private fun ColumnScope.HostKeyStep(test: TestState.ConfirmHostKey, onEvent: (SetupEvent) -> Unit) {
     val isChanged = test.previous != null
     StepContent(
@@ -186,7 +224,7 @@ private fun ColumnScope.HostKeyStep(test: TestState.ConfirmHostKey, onEvent: (Se
 }
 
 @Composable
-private fun ColumnScope.StepContent(step: Int, title: String, content: @Composable ColumnScope.() -> Unit) {
+internal fun ColumnScope.StepContent(step: Int, title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(
         verticalArrangement = Arrangement.spacedBy(TetherSpacing.xl),
         modifier = Modifier
@@ -207,7 +245,7 @@ private fun ColumnScope.StepContent(step: Int, title: String, content: @Composab
 }
 
 @Composable
-private fun StepActions(content: @Composable ColumnScope.() -> Unit) {
+internal fun StepActions(content: @Composable ColumnScope.() -> Unit) {
     Column(
         verticalArrangement = Arrangement.spacedBy(TetherSpacing.md),
         modifier = Modifier.padding(TetherSpacing.screen),
@@ -216,7 +254,7 @@ private fun StepActions(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun Labeled(label: String, content: @Composable () -> Unit) {
+internal fun Labeled(label: String, content: @Composable () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(TetherSpacing.sm)) {
         SecondaryText(label)
         content()
@@ -229,7 +267,7 @@ private fun Fingerprint(hostKey: HostKey) {
 }
 
 @Composable
-private fun SecondaryText(text: String) {
+internal fun SecondaryText(text: String) {
     Text(text = text, style = TetherTheme.typography.caption, color = TetherTheme.colors.textSecondary)
 }
 
@@ -266,6 +304,10 @@ private class SetupPreviewStates : PreviewParameterProvider<SetupUiState> {
         install.copy(test = TestState.Failed(TunnelError.KeyRejected)),
         install.copy(test = TestState.ConfirmHostKey(hostKey, previous = null)),
         install.copy(test = TestState.ConfirmHostKey(hostKey, previous = hostKey)),
+        SetupUiState.Adb(PairingState.Idle),
+        SetupUiState.Adb(PairingState.WaitingForCode(port = 40001)),
+        SetupUiState.Adb(PairingState.Failed(AdbError.ServiceNotFound)),
+        SetupUiState.Finish("adb connect 127.0.0.1:15555"),
     )
 }
 
@@ -273,6 +315,13 @@ private class SetupPreviewStates : PreviewParameterProvider<SetupUiState> {
 @Composable
 private fun SetupScreenPreview(@PreviewParameter(SetupPreviewStates::class) state: SetupUiState) {
     TetherTheme {
-        SetupScreen(state = state, onEvent = {}, onBack = {})
+        SetupScreen(
+            state = state,
+            isUsbDebuggingOn = false,
+            onEvent = {},
+            onBack = {},
+            onOpenDeveloperOptions = {},
+            onOpenNotificationSettings = {},
+        )
     }
 }

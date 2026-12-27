@@ -1,5 +1,6 @@
 package com.arprojects.tether.core.connection
 
+import com.arprojects.tether.core.adb.AdbClient
 import com.arprojects.tether.core.data.SshKeyStore
 import com.arprojects.tether.core.data.VpsStore
 import com.arprojects.tether.core.model.ConnectionProblem
@@ -23,6 +24,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 private val StableConnection = 30.seconds
 
 internal class ConnectionEngine(
+    private val adb: AdbClient,
     private val tunnelClient: TunnelClient,
     private val vpsStore: VpsStore,
     private val keyStore: SshKeyStore,
@@ -53,6 +55,7 @@ internal class ConnectionEngine(
         while (true) {
             if (network.value == null) onState(ConnectionState.Reconnecting(TunnelError.NoNetwork))
             val currentNetwork = network.filterNotNull().first()
+            prepareAdb(onState)?.let { return it }
 
             var connectedAt: Long? = null
             val error = whileOnNetwork(network, currentNetwork) {
@@ -73,6 +76,15 @@ internal class ConnectionEngine(
             if (connectedAt.isStableUntil(elapsedMillis())) failures = 0
             withTimeoutOrNull(backoff.delayFor(failures++)) { network.first { it != currentNetwork } }
         }
+    }
+
+    /** Mode TCP hilang saat HP restart atau debugging dimatikan, jadi diperiksa di setiap percobaan. */
+    private suspend fun prepareAdb(onState: (ConnectionState) -> Unit): ConnectionProblem? {
+        if (adb.isTcpReady()) return null
+        onState(ConnectionState.PreparingAdb)
+        adb.enableTcp()?.let { return ConnectionProblem.AdbNotReady(it) }
+        onState(ConnectionState.ConnectingVps)
+        return null
     }
 
     private suspend fun holdTunnel(keyPair: SshKeyPair, onOpened: () -> Unit): TunnelError {

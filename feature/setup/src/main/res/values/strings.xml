@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="setup_title">Siapkan VPS</string>
+    <string name="setup_title">Setup</string>
     <string name="setup_step">Langkah %1$d/%2$d</string>
 
     <string name="setup_form_title">Alamat VPS</string>
@@ -30,4 +30,35 @@
     <string name="setup_host_key_new">Sekarang</string>
     <string name="setup_host_key_approve_new">Setujui fingerprint baru</string>
     <string name="setup_host_key_reject">Batalkan</string>
+
+    <string name="setup_adb_title">Pasangkan debugging</string>
+    <string name="setup_adb_guide_wifi">1. Sambungkan HP ke WiFi.</string>
+    <string name="setup_adb_guide_developer">2. Buka opsi pengembang. Jika belum ada, ketuk Nomor build tujuh kali di Tentang ponsel.</string>
+    <string name="setup_adb_guide_toggles">3. Nyalakan Debugging USB dan Debugging nirkabel.</string>
+    <string name="setup_adb_guide_why">Debugging USB menjaga ADB tetap hidup saat HP berpindah ke data seluler. Kabel tidak diperlukan.</string>
+    <string name="setup_adb_start">Mulai pairing</string>
+    <string name="setup_adb_open_options">Buka opsi pengembang</string>
+    <string name="setup_adb_already_paired">Sudah pernah pairing</string>
+    <string name="setup_adb_waiting_title">Masukkan kode pairing</string>
+    <string name="setup_adb_waiting_open">1. Di Debugging nirkabel, pilih sambungkan perangkat dengan kode. Biarkan dialognya terbuka.</string>
+    <string name="setup_adb_waiting_reply">2. Tarik panel notifikasi, lalu balas notifikasi Tether dengan 6 angka kodenya.</string>
+    <string name="setup_adb_cancel">Batalkan</string>
+    <string name="setup_adb_working">Mengaktifkan ADB</string>
+    <string name="setup_adb_working_body">Debugging di HP dimulai ulang sebentar. Biasanya selesai dalam beberapa detik.</string>
+    <string name="setup_adb_failed_title">ADB belum aktif</string>
+    <string name="setup_adb_port">Port Debugging nirkabel</string>
+    <string name="setup_adb_port_auto">otomatis</string>
+    <string name="setup_adb_port_hint">Isi hanya jika tidak ditemukan otomatis. Angkanya ada di belakang alamat IP pada layar Debugging nirkabel.</string>
+    <string name="setup_adb_retry">Coba lagi</string>
+    <string name="setup_adb_notifications_title">Izinkan notifikasi</string>
+    <string name="setup_adb_notifications_body">Kode pairing diisi lewat notifikasi, karena dialognya tertutup saat kamu pindah aplikasi.</string>
+    <string name="setup_adb_notifications_action">Buka setelan notifikasi</string>
+
+    <string name="setup_finish_title">Siap disambungkan</string>
+    <string name="setup_finish_usb_off">Debugging USB masih mati, jadi ADB ikut mati saat WiFi lepas. Nyalakan agar bisa dipakai lewat data seluler.</string>
+    <string name="setup_finish_wifi">Port 5555 di HP ini sekarang juga terbuka untuk perangkat di WiFi yang sama. Setiap perangkat baru tetap harus kamu setujui di layar. Port ini bisa dimatikan di Pengaturan.</string>
+    <string name="setup_finish_install">Pasang adb di VPS Debian atau Ubuntu</string>
+    <string name="setup_finish_connect">Setelah tersambung, jalankan di VPS</string>
+    <string name="setup_finish_approve">Saat perintah itu pertama kali dijalankan, setujui izin debugging yang muncul di layar HP.</string>
+    <string name="setup_finish_action">Sambungkan</string>
 </resources>

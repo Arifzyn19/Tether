@@ -2,8 +2,6 @@ package com.arprojects.tether.core.connection
 
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ServiceInfo
-import android.os.Build
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
@@ -66,22 +64,8 @@ class ConnectionService : LifecycleService() {
         }
     }
 
-    private fun showStatus(state: ConnectionState): Boolean = try {
-        ServiceCompat.startForeground(
-            this,
-            STATUS_NOTIFICATION_ID,
-            notifications.status(state),
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-            } else {
-                0
-            },
-        )
-        true
-    } catch (_: IllegalStateException) {
-        // ForegroundServiceStartNotAllowedException: sistem melarang memulai dari latar belakang.
-        false
-    }
+    private fun showStatus(state: ConnectionState): Boolean =
+        showForeground(STATUS_NOTIFICATION_ID, notifications.status(state))
 
     private fun stop() {
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)

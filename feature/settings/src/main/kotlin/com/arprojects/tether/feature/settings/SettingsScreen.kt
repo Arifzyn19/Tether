@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import com.arprojects.tether.core.connection.messageRes
 import com.arprojects.tether.core.designsystem.component.CommandField
 import com.arprojects.tether.core.designsystem.component.TetherDialog
 import com.arprojects.tether.core.designsystem.component.TetherListRow
@@ -53,6 +54,7 @@ fun SettingsScreen(
                     supportingStyle = TetherTheme.typography.monoCaption,
                     onClick = { onEvent(SettingsEvent.OpenDialog(SettingsDialog.RemotePort())) },
                 )
+                if (state.isAdbTcpOn != null) AdbTcpRow(state.isAdbTcpOn, onEvent)
                 TetherListRow(
                     title = stringResource(R.string.settings_reset),
                     supportingText = stringResource(R.string.settings_reset_summary),
@@ -65,7 +67,44 @@ fun SettingsScreen(
         when (state.dialog) {
             is SettingsDialog.RemotePort -> RemotePortDialog(state.vps.remotePort, state.dialog.isInvalid, onEvent)
             SettingsDialog.Reset -> ResetDialog(state.vps.removeScript, onEvent)
+            is SettingsDialog.AdbTcp -> AdbTcpDialog(state.dialog, onEvent)
             null -> Unit
+        }
+    }
+}
+
+@Composable
+private fun AdbTcpRow(isOn: Boolean, onEvent: (SettingsEvent) -> Unit) {
+    TetherListRow(
+        title = stringResource(if (isOn) R.string.settings_adb_turn_off else R.string.settings_adb_setup),
+        supportingText = stringResource(
+            if (isOn) R.string.settings_adb_on_summary else R.string.settings_adb_off_summary,
+        ),
+        onClick = {
+            onEvent(if (isOn) SettingsEvent.OpenDialog(SettingsDialog.AdbTcp()) else SettingsEvent.OpenAdbSetup)
+        },
+    )
+}
+
+@Composable
+private fun AdbTcpDialog(dialog: SettingsDialog.AdbTcp, onEvent: (SettingsEvent) -> Unit) {
+    TetherDialog(
+        title = stringResource(R.string.settings_adb_title),
+        confirmText = stringResource(
+            if (dialog.isWorking) R.string.settings_adb_working else R.string.settings_adb_confirm,
+        ),
+        isConfirmEnabled = !dialog.isWorking,
+        onConfirm = { onEvent(SettingsEvent.ConfirmAdbTcpOff) },
+        dismissText = stringResource(R.string.settings_cancel),
+        onDismiss = { onEvent(SettingsEvent.DismissDialog) },
+    ) {
+        DialogText(stringResource(R.string.settings_adb_body))
+        if (dialog.error != null) {
+            Text(
+                text = stringResource(dialog.error.messageRes),
+                style = TetherTheme.typography.caption,
+                color = TetherTheme.colors.error,
+            )
         }
     }
 }
@@ -114,7 +153,7 @@ private fun DialogText(text: String) {
 private fun SettingsScreenPreview() {
     TetherTheme {
         SettingsScreen(
-            state = SettingsUiState(VpsSummary("tether@203.0.113.7", 15555, removeScript = "")),
+            state = SettingsUiState(VpsSummary("tether@203.0.113.7", 15555, removeScript = ""), isAdbTcpOn = true),
             onEvent = {},
             onBack = {},
         )

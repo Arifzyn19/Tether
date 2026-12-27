@@ -39,6 +39,7 @@ import com.arprojects.tether.core.designsystem.component.ThemePreviews
 import com.arprojects.tether.core.designsystem.theme.TetherMotion
 import com.arprojects.tether.core.designsystem.theme.TetherSpacing
 import com.arprojects.tether.core.designsystem.theme.TetherTheme
+import com.arprojects.tether.core.model.AdbError
 import com.arprojects.tether.core.model.ConnectionProblem
 import com.arprojects.tether.core.model.ConnectionState
 import com.arprojects.tether.core.model.TunnelError
@@ -154,6 +155,11 @@ private fun ConnectedDetails(state: HomeUiState) {
                 color = TetherTheme.colors.textSecondary,
             )
             CommandField(command = state.adbCommand)
+            Text(
+                text = stringResource(R.string.home_approve_debugging),
+                style = TetherTheme.typography.caption,
+                color = TetherTheme.colors.textSecondary,
+            )
         }
     }
 }
@@ -206,6 +212,9 @@ private val ConnectionProblem.action: Int
         -> R.string.home_action_check_fingerprint
 
         ConnectionProblem.NotificationsDisabled -> R.string.home_action_allow_notifications
+
+        ConnectionProblem.AdbNotReady(AdbError.ServiceNotFound) -> R.string.home_action_open_developer_options
+        is ConnectionProblem.AdbNotReady -> R.string.home_action_setup_adb
     }
 
 private class HomePreviewStates : PreviewParameterProvider<HomeUiState> {
@@ -216,6 +225,7 @@ private class HomePreviewStates : PreviewParameterProvider<HomeUiState> {
         ConnectionState.Connected(sinceMillis = 0),
         ConnectionState.Reconnecting(TunnelError.RemotePortBusy(15555)),
         ConnectionState.ActionRequired(ConnectionProblem.HostKeyChanged),
+        ConnectionState.ActionRequired(ConnectionProblem.AdbNotReady(AdbError.ServiceNotFound)),
     ).map { connection ->
         if (connection == ConnectionState.NotConfigured) {
             HomeUiState(connection)
