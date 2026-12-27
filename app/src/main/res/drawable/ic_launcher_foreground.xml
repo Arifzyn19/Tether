@@ -1,0 +1,18 @@
+<!-- Dua titik yang tertambat satu garis: HP dan VPS. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M47.6 60.4L60 48"
+        android:strokeWidth="5"
+        android:strokeColor="#FFFFFFFF" />
+    <path
+        android:pathData="M49.5 67a8.5 8.5 0 1 1-17 0a8.5 8.5 0 1 1 17 0"
+        android:strokeWidth="5"
+        android:strokeColor="#FFFFFFFF" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M78 41a11 11 0 1 1-22 0a11 11 0 1 1 22 0" />
+</vector>

@@ -1,0 +1,78 @@
+# Tether
+
+Aplikasi Android yang membuat VPS milik user bisa mengontrol HP milik user lewat ADB: aplikasi mengaktifkan ADB TCP di `localhost:5555`, lalu membuka SSH keluar dengan remote forwarding `127.0.0.1:15555` (VPS) ke `5555` (HP).
+
+- Package: `com.arprojects.tether`
+- Spesifikasi lengkap dan daftar phase: `PROMPT-SAMBUNG.md`. "Sambung" di sana adalah nama kerja lama; nama finalnya Tether.
+- Kerjakan hanya phase yang diminta. Status: Phase 0 selesai.
+
+Prinsip: setup sekali, sesudahnya satu tombol. Tanpa backend, akun, analytics, iklan, atau root. Satu HP ke satu VPS, Android 11+.
+
+## Perintah
+
+```
+./gradlew assembleDebug
+./gradlew installDebug
+./gradlew lint test
+```
+
+Di Windows pakai `gradlew.bat`. Butuh JDK 17+ dan `sdk.dir` di `local.properties`.
+
+## Modul
+
+| Modul | Tanggung jawab |
+|---|---|
+| `:app` | Entry point, navigasi, wiring Hilt |
+| `:core:model` | Model domain dan tipe error, Kotlin murni |
+| `:core:designsystem` | Token, tema, font, ikon, komponen |
+| `:core:data` | Config, SSH key terenkripsi, log |
+| `:core:adb` | Pairing, discovery, ADB TCP |
+| `:core:tunnel` | SSH, verifikasi host key, forwarding |
+| `:core:connection` | Orkestrator, state machine, foreground service, reconnect |
+| `:feature:setup`, `:feature:home`, `:feature:settings` | Layar |
+
+- `feature` boleh ke `core`, tidak ke sesama `feature`.
+- `:core:adb` dan `:core:tunnel` tidak saling mengenal; hanya `:core:connection` yang menggabungkannya.
+- Tipe library ADB dan SSH tidak keluar dari modulnya.
+- `ConnectionState` di `:core:connection` adalah satu-satunya sumber state untuk UI dan notifikasi (tipenya di `:core:model`).
+
+Konfigurasi build bersama ada di `build-logic` (plugin `tether.*`), versi di `gradle/libs.versions.toml`. AGP 9 memakai Kotlin bawaan, jadi jangan pasang `org.jetbrains.kotlin.android`. Versi Kotlin dibatasi oleh dukungan Hilt.
+
+## Aturan kode
+
+- State satu arah: ViewModel mengeluarkan satu state immutable, layar mengirim event.
+- Composable layar dipisah: yang terhubung ViewModel dan yang stateless dengan preview.
+- Error berupa sealed type di `:core:model`, bukan exception mentah ke UI.
+- Tidak ada God class, folder "utils", TODO, stub, atau data palsu.
+- Komentar hanya menjelaskan "kenapa".
+- Teks UI di string resource, bahasa Indonesia singkat dan natural.
+- I/O tidak di main thread. Pembatalan coroutine harus menutup socket.
+- Cek versi dan API library di sumber resmi, jangan menebak.
+
+## Keamanan (tidak boleh dikurangi)
+
+- Forwarding hanya bind ke `127.0.0.1` di VPS. Jangan pernah `0.0.0.0` dan jangan sediakan opsinya.
+- SSH hanya dengan key Ed25519 buatan HP. Tidak ada password.
+- Private key dienkripsi dengan Android Keystore dan tidak ikut backup (lihat `data_extraction_rules.xml`).
+- Fingerprint host key disetujui user saat pertama; jika berubah, blokir. Jangan menerima semua host key.
+- `authorized_keys` dibatasi: tanpa shell, tanpa PTY, hanya remote forwarding ke loopback pada port terpilih.
+- Selama tersambung, notifikasi selalu terlihat dengan aksi Putuskan. Jangan sembunyikan ikon atau status aplikasi.
+- Jangan mengotomatiskan ketukan pada popup izin debugging.
+- Log tidak memuat private key atau kode pairing.
+- Jelaskan di aplikasi bahwa port 5555 juga terbuka di WiFi yang sama, dan sediakan tombol untuk mematikannya.
+- Jangan mengubah konfigurasi SSH di VPS; tampilkan perintahnya untuk dijalankan user.
+
+## Desain: alat presisi monokrom
+
+- Ambil warna, tipografi, jarak, bentuk, dan gerak dari `TetherTheme` dan token di `core/designsystem/theme`. Jangan menulis nilai langsung di layar.
+- Hijau hanya untuk titik tersambung, merah hanya untuk error, dan status selalu disertai teks. Dynamic color mati.
+- Geist untuk UI, Geist Mono untuk IP, port, fingerprint, perintah, dan log. Hanya regular dan medium.
+- Kelipatan 4dp, margin layar 24dp, radius 12dp, border 1dp, target sentuh minimal 48dp.
+- Ikon Lucide sebagai vector drawable, stroke 1.5.
+- Gerak 150 sampai 250ms lewat `TetherMotion`, tidak ada animasi terus-menerus. Compose otomatis mengikuti pengaturan "Hapus animasi" sistem.
+- Dilarang: gradient, glow, blur, bayangan tebal, ungu, biru neon, emoji, kartu dalam kartu, badge di mana-mana, ikon dalam lingkaran berwarna, teks marketing, komponen Material mentah.
+- Setiap komponen dan layar punya preview gelap dan terang (`@ThemePreviews`).
+
+## Akhir phase
+
+Build, lint, dan test harus lolos; laporkan hasil sebenarnya. Hal yang hanya bisa dibuktikan di HP atau VPS asli jangan diklaim berhasil; beri user daftar cek singkat.
