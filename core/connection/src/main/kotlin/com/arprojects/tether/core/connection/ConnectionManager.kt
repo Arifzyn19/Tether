@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.launch
 
@@ -27,6 +28,7 @@ internal class ConnectionManager(
     private val foregroundHost: ForegroundHost,
     private val scope: CoroutineScope,
     vpsStore: VpsStore,
+    private val onStateChanged: (ConnectionState) -> Unit = {},
 ) : ConnectionController {
 
     private val lock = Any()
@@ -52,18 +54,18 @@ internal class ConnectionManager(
             if (job?.isActive == true) return
             // Tersambung tanpa notifikasi yang terlihat tidak diperbolehkan.
             if (!foregroundHost.canShowNotification()) {
-                engineState.value = ConnectionState.ActionRequired(ConnectionProblem.NotificationsDisabled)
+                setState(ConnectionState.ActionRequired(ConnectionProblem.NotificationsDisabled))
                 return
             }
-            engineState.value = ConnectionState.ConnectingVps
-            job = scope.launch { engine.run { engineState.value = it } }
+            setState(ConnectionState.ConnectingVps)
+            job = scope.launch { engine.run(::setState) }
         }
         foregroundHost.start()
     }
 
     override suspend fun disconnect() {
         val stopping = synchronized(lock) {
-            engineState.value = ConnectionState.Disconnected
+            setState(ConnectionState.Disconnected)
             job
         }
         stopping?.cancelAndJoin()
@@ -71,8 +73,12 @@ internal class ConnectionManager(
             // Engine bisa sempat menulis status terakhir sebelum pembatalannya sampai.
             if (job === stopping) {
                 job = null
-                engineState.value = ConnectionState.Disconnected
+                setState(ConnectionState.Disconnected)
             }
         }
+    }
+
+    private fun setState(state: ConnectionState) {
+        if (engineState.getAndUpdate { state } != state) onStateChanged(state)
     }
 }

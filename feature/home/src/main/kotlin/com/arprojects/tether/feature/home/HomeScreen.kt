@@ -44,6 +44,7 @@ import com.arprojects.tether.core.model.ConnectionProblem
 import com.arprojects.tether.core.model.ConnectionState
 import com.arprojects.tether.core.model.TunnelError
 import kotlin.time.Duration.Companion.minutes
+import com.arprojects.tether.core.connection.R as ConnectionR
 import com.arprojects.tether.core.designsystem.R as DesignR
 
 @Composable
@@ -129,6 +130,11 @@ private fun StatusSection(state: HomeUiState, connection: ConnectionState, modif
                 color = TetherTheme.colors.textSecondary,
             )
 
+            ConnectionState.WaitingForWifi -> Text(
+                text = stringResource(ConnectionR.string.connection_waiting_for_wifi_body),
+                color = TetherTheme.colors.textSecondary,
+            )
+
             ConnectionState.Disconnected,
             ConnectionState.PreparingAdb,
             ConnectionState.ConnectingVps,
@@ -175,6 +181,7 @@ private fun PrimaryAction(
 
         ConnectionState.Disconnected -> R.string.home_action_connect to HomeEvent.Connect
 
+        ConnectionState.WaitingForWifi,
         ConnectionState.PreparingAdb,
         ConnectionState.ConnectingVps,
         -> R.string.home_action_cancel to HomeEvent.Disconnect
@@ -221,6 +228,7 @@ private class HomePreviewStates : PreviewParameterProvider<HomeUiState> {
     override val values = sequenceOf(
         ConnectionState.NotConfigured,
         ConnectionState.Disconnected,
+        ConnectionState.WaitingForWifi,
         ConnectionState.ConnectingVps,
         ConnectionState.Connected(sinceMillis = 0),
         ConnectionState.Reconnecting(TunnelError.RemotePortBusy(15555)),

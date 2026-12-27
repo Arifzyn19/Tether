@@ -16,5 +16,5 @@ internal object AdbModule {
     @Provides
     @Singleton
     fun adbClient(@ApplicationContext context: Context, keyStore: AdbKeyStore): AdbClient =
-        LibadbClient(keyStore, NsdAdbDiscovery(context))
+        LibadbClient(keyStore, NsdAdbDiscovery(context), SettingsWirelessDebugging(context))
 }

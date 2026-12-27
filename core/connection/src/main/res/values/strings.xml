@@ -2,6 +2,8 @@
 <resources>
     <string name="connection_not_configured">Belum disetel</string>
     <string name="connection_disconnected">Terputus</string>
+    <string name="connection_waiting_for_wifi">Menunggu WiFi</string>
+    <string name="connection_waiting_for_wifi_body">ADB hanya bisa dinyalakan lagi lewat WiFi. Tether lanjut sendiri begitu WiFi tersambung.</string>
     <string name="connection_preparing_adb">Menyiapkan ADB</string>
     <string name="connection_connecting_vps">Menghubungkan VPS</string>
     <string name="connection_connected">Tersambung</string>
@@ -20,12 +22,17 @@
     <string name="connection_problem_host_key_changed">Identitas VPS berubah, jadi koneksi diblokir.</string>
     <string name="connection_problem_notifications_disabled">Izinkan notifikasi agar koneksi selalu terlihat dan bisa diputus.</string>
 
-    <string name="adb_error_service_not_found">Debugging nirkabel tidak ditemukan. Sambungkan HP ke WiFi, nyalakan Debugging nirkabel, lalu coba lagi.</string>
+    <string name="adb_error_service_not_found">Debugging nirkabel mati, biasanya karena HP baru restart. Sambungkan HP ke WiFi, nyalakan Debugging nirkabel, lalu coba lagi.</string>
     <string name="adb_error_local_network_denied">Izin jaringan lokal belum diberikan, jadi port debugging tidak bisa dicari otomatis.</string>
     <string name="adb_error_unreachable">Debugging di HP ini tidak merespons.</string>
     <string name="adb_error_pairing_required">Tether belum dipasangkan dengan debugging di HP ini.</string>
     <string name="adb_error_tcp_not_started">Port ADB tidak kunjung terbuka. Matikan lalu nyalakan lagi Debugging nirkabel, lalu coba lagi.</string>
     <string name="adb_error_tcp_still_on">Port ADB masih terbuka. Restart HP untuk menutupnya.</string>
+
+    <string name="adb_error_permission_not_granted">HP menolak pemberian izin. Di Xiaomi, nyalakan Debugging USB (Setelan keamanan) di opsi pengembang. Di Oppo, nyalakan Nonaktifkan pemantauan izin. Lalu coba lagi.</string>
+
+    <string name="connection_log_boot">HP menyala, mulai otomatis</string>
+    <string name="connection_log_restarted">Dijalankan ulang oleh sistem setelah sempat dimatikan</string>
 
     <string name="pairing_channel">Kode pairing</string>
     <string name="pairing_waiting_title">Menunggu kode pairing</string>

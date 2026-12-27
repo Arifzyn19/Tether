@@ -1,5 +1,6 @@
 package com.arprojects.tether.feature.settings
 
+import android.Manifest
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,20 +12,24 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.arprojects.tether.core.connection.messageRes
 import com.arprojects.tether.core.designsystem.component.CommandField
 import com.arprojects.tether.core.designsystem.component.TetherDialog
 import com.arprojects.tether.core.designsystem.component.TetherListRow
+import com.arprojects.tether.core.designsystem.component.TetherSwitchRow
 import com.arprojects.tether.core.designsystem.component.TetherTextField
 import com.arprojects.tether.core.designsystem.component.TetherTopBar
 import com.arprojects.tether.core.designsystem.component.ThemePreviews
 import com.arprojects.tether.core.designsystem.theme.TetherTheme
+import com.arprojects.tether.core.model.AdbError
 
 @Composable
 fun SettingsScreen(
     state: SettingsUiState,
+    isBatteryUnrestricted: Boolean,
     onEvent: (SettingsEvent) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -54,7 +59,32 @@ fun SettingsScreen(
                     supportingStyle = TetherTheme.typography.monoCaption,
                     onClick = { onEvent(SettingsEvent.OpenDialog(SettingsDialog.RemotePort())) },
                 )
+                TetherSwitchRow(
+                    title = stringResource(R.string.settings_auto_start),
+                    supportingText = stringResource(R.string.settings_auto_start_summary),
+                    checked = state.isAutoStartOn,
+                    onCheckedChange = { onEvent(SettingsEvent.SetAutoStart(it)) },
+                )
+                TetherListRow(
+                    title = stringResource(R.string.settings_restore),
+                    supportingText = stringResource(
+                        if (state.canRestoreAdb) R.string.settings_restore_on else R.string.settings_restore_off,
+                    ),
+                    onClick = { onEvent(SettingsEvent.OpenDialog(SettingsDialog.AdbRestore())) },
+                )
+                TetherListRow(
+                    title = stringResource(R.string.settings_battery),
+                    supportingText = stringResource(
+                        if (isBatteryUnrestricted) R.string.settings_battery_off else R.string.settings_battery_on,
+                    ),
+                    onClick = { onEvent(SettingsEvent.OpenBattery) },
+                )
                 if (state.isAdbTcpOn != null) AdbTcpRow(state.isAdbTcpOn, onEvent)
+                TetherListRow(
+                    title = stringResource(R.string.settings_log),
+                    supportingText = stringResource(R.string.settings_log_summary),
+                    onClick = { onEvent(SettingsEvent.OpenLog) },
+                )
                 TetherListRow(
                     title = stringResource(R.string.settings_reset),
                     supportingText = stringResource(R.string.settings_reset_summary),
@@ -68,6 +98,11 @@ fun SettingsScreen(
             is SettingsDialog.RemotePort -> RemotePortDialog(state.vps.remotePort, state.dialog.isInvalid, onEvent)
             SettingsDialog.Reset -> ResetDialog(state.vps.removeScript, onEvent)
             is SettingsDialog.AdbTcp -> AdbTcpDialog(state.dialog, onEvent)
+            is SettingsDialog.AdbRestore -> if (state.canRestoreAdb) {
+                AdbRestoreGrantedDialog(state.vps.remotePort, onEvent)
+            } else {
+                AdbRestoreDialog(state.dialog, onEvent)
+            }
             null -> Unit
         }
     }
@@ -99,14 +134,56 @@ private fun AdbTcpDialog(dialog: SettingsDialog.AdbTcp, onEvent: (SettingsEvent)
         onDismiss = { onEvent(SettingsEvent.DismissDialog) },
     ) {
         DialogText(stringResource(R.string.settings_adb_body))
-        if (dialog.error != null) {
-            Text(
-                text = stringResource(dialog.error.messageRes),
-                style = TetherTheme.typography.caption,
-                color = TetherTheme.colors.error,
-            )
-        }
+        if (dialog.error != null) DialogError(dialog.error)
     }
+}
+
+/** Izinnya hanya diberikan setelah tombol di dialog ini ditekan. */
+@Composable
+private fun AdbRestoreDialog(dialog: SettingsDialog.AdbRestore, onEvent: (SettingsEvent) -> Unit) {
+    TetherDialog(
+        title = stringResource(R.string.settings_restore_title),
+        confirmText = stringResource(
+            if (dialog.isWorking) R.string.settings_restore_working else R.string.settings_restore_confirm,
+        ),
+        isConfirmEnabled = !dialog.isWorking,
+        onConfirm = { onEvent(SettingsEvent.ConfirmAdbRestore) },
+        dismissText = stringResource(R.string.settings_restore_dismiss),
+        onDismiss = { onEvent(SettingsEvent.DismissDialog) },
+    ) {
+        DialogText(stringResource(R.string.settings_restore_why))
+        DialogText(stringResource(R.string.settings_restore_scope))
+        DialogText(stringResource(R.string.settings_restore_manual))
+        if (dialog.error != null) DialogError(dialog.error)
+    }
+}
+
+@Composable
+private fun AdbRestoreGrantedDialog(remotePort: Int, onEvent: (SettingsEvent) -> Unit) {
+    val close = { onEvent(SettingsEvent.DismissDialog) }
+    TetherDialog(
+        title = stringResource(R.string.settings_restore),
+        confirmText = stringResource(R.string.settings_close),
+        onConfirm = close,
+        dismissText = null,
+        onDismiss = close,
+    ) {
+        DialogText(stringResource(R.string.settings_restore_granted))
+        DialogText(stringResource(R.string.settings_restore_revoke))
+        CommandField(
+            command = "adb -s 127.0.0.1:$remotePort shell pm revoke ${LocalContext.current.packageName} " +
+                Manifest.permission.WRITE_SECURE_SETTINGS,
+        )
+    }
+}
+
+@Composable
+private fun DialogError(error: AdbError) {
+    Text(
+        text = stringResource(error.messageRes),
+        style = TetherTheme.typography.caption,
+        color = TetherTheme.colors.error,
+    )
 }
 
 @Composable
@@ -154,6 +231,7 @@ private fun SettingsScreenPreview() {
     TetherTheme {
         SettingsScreen(
             state = SettingsUiState(VpsSummary("tether@203.0.113.7", 15555, removeScript = ""), isAdbTcpOn = true),
+            isBatteryUnrestricted = false,
             onEvent = {},
             onBack = {},
         )

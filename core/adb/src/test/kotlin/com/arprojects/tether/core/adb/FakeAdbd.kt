@@ -23,6 +23,7 @@ internal class FakeAdbd(
     private val trustedKey: PublicKey?,
     private val tcpPort: Int,
     private val obeys: Boolean = true,
+    private val onShell: (String) -> Unit = {},
 ) : AutoCloseable {
     val requests = CopyOnWriteArrayList<String>()
     private val main = listen(0)
@@ -83,7 +84,11 @@ internal class FakeAdbd(
     private fun handle(service: String) {
         requests += service
         if (!obeys) return
-        if (service == "usb:") tcp?.close() else startTcp()
+        when {
+            service.startsWith("shell:") -> onShell(service.removePrefix("shell:"))
+            service == "usb:" -> tcp?.close()
+            else -> startTcp()
+        }
     }
 
     private fun isSignedByTrustedKey(signature: ByteArray, token: ByteArray): Boolean {

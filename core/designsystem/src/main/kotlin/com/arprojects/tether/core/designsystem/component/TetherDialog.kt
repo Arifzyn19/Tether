@@ -20,12 +20,13 @@ import com.arprojects.tether.core.designsystem.theme.TetherShape
 import com.arprojects.tether.core.designsystem.theme.TetherSpacing
 import com.arprojects.tether.core.designsystem.theme.TetherTheme
 
+/** Tanpa [dismissText], dialog hanya berisi informasi dan punya satu tombol. */
 @Composable
 fun TetherDialog(
     title: String,
     confirmText: String,
     onConfirm: () -> Unit,
-    dismissText: String,
+    dismissText: String?,
     onDismiss: () -> Unit,
     isConfirmEnabled: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
@@ -40,7 +41,7 @@ private fun DialogSurface(
     title: String,
     confirmText: String,
     onConfirm: () -> Unit,
-    dismissText: String,
+    dismissText: String?,
     onDismiss: () -> Unit,
     isConfirmEnabled: Boolean,
     content: @Composable ColumnScope.() -> Unit,
@@ -68,7 +69,9 @@ private fun DialogSurface(
         }
         Column(verticalArrangement = Arrangement.spacedBy(TetherSpacing.sm)) {
             TetherButton(text = confirmText, onClick = onConfirm, enabled = isConfirmEnabled)
-            TetherButton(text = dismissText, onClick = onDismiss, style = TetherButtonStyle.Secondary)
+            if (dismissText != null) {
+                TetherButton(text = dismissText, onClick = onDismiss, style = TetherButtonStyle.Secondary)
+            }
         }
     }
 }

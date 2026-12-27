@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.arprojects.tether.core.adb.AdbClient
 import com.arprojects.tether.core.connection.ConnectionController
+import com.arprojects.tether.core.data.AutoStartStore
+import com.arprojects.tether.core.data.ConnectionLog
 import com.arprojects.tether.core.data.SshKeyStore
 import com.arprojects.tether.core.data.VpsStore
 import com.arprojects.tether.core.model.AdbError
@@ -26,6 +28,9 @@ data class SettingsUiState(
     val vps: VpsSummary? = null,
     /** `null` selama belum diperiksa. */
     val isAdbTcpOn: Boolean? = null,
+    val isAutoStartOn: Boolean = false,
+    /** Tether boleh menyalakan ulang Debugging nirkabel sendiri. */
+    val canRestoreAdb: Boolean = false,
     val dialog: SettingsDialog? = null,
     val exit: SettingsExit? = null,
 )
@@ -35,6 +40,7 @@ data class VpsSummary(val address: String, val remotePort: Int, val removeScript
 sealed interface SettingsDialog {
     data class RemotePort(val isInvalid: Boolean = false) : SettingsDialog
     data object Reset : SettingsDialog
+    data class AdbRestore(val isWorking: Boolean = false, val error: AdbError? = null) : SettingsDialog
     data class AdbTcp(val isWorking: Boolean = false, val error: AdbError? = null) : SettingsDialog
 }
 
@@ -48,6 +54,10 @@ sealed interface SettingsEvent {
     data object ConfirmReset : SettingsEvent
     data object OpenAdbSetup : SettingsEvent
     data object ConfirmAdbTcpOff : SettingsEvent
+    data class SetAutoStart(val enabled: Boolean) : SettingsEvent
+    data object ConfirmAdbRestore : SettingsEvent
+    data object OpenBattery : SettingsEvent
+    data object OpenLog : SettingsEvent
 }
 
 @HiltViewModel
@@ -56,21 +66,32 @@ class SettingsViewModel @Inject constructor(
     private val keyStore: SshKeyStore,
     private val controller: ConnectionController,
     private val adb: AdbClient,
+    private val autoStart: AutoStartStore,
+    private val log: ConnectionLog,
 ) : ViewModel() {
 
     private val dialog = MutableStateFlow<SettingsDialog?>(null)
     private val exit = MutableStateFlow<SettingsExit?>(null)
 
-    private val isAdbTcpOn = MutableStateFlow<Boolean?>(null)
+    private val adbStatus = MutableStateFlow(AdbStatus())
     private var adbTcpJob: Job? = null
+    private var grantJob: Job? = null
 
     val state: StateFlow<SettingsUiState> = combine(
         vpsStore.profile,
-        isAdbTcpOn,
+        adbStatus,
+        autoStart.isEnabled,
         dialog,
         exit,
-    ) { profile, isAdbTcpOn, dialog, exit ->
-        SettingsUiState(profile?.config?.toSummary(), isAdbTcpOn, dialog, exit)
+    ) { profile, adbStatus, isAutoStartOn, dialog, exit ->
+        SettingsUiState(
+            vps = profile?.config?.toSummary(),
+            isAdbTcpOn = adbStatus.isTcpOn,
+            isAutoStartOn = isAutoStartOn,
+            canRestoreAdb = adbStatus.canRestore,
+            dialog = dialog,
+            exit = exit,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     fun openDialog(value: SettingsDialog) {
@@ -97,9 +118,34 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    /** Mode TCP bisa berubah di luar aplikasi, misalnya setelah HP restart. */
-    fun refreshAdbTcp() {
-        viewModelScope.launch { isAdbTcpOn.value = adb.isTcpReady() }
+    /** Mode TCP dan izinnya bisa berubah di luar aplikasi, misalnya setelah HP restart. */
+    fun refreshAdb() {
+        viewModelScope.launch { readAdbStatus() }
+    }
+
+    private suspend fun readAdbStatus() {
+        adbStatus.value = AdbStatus(adb.isTcpReady(), adb.canRestoreWirelessDebugging)
+    }
+
+    fun setAutoStart(enabled: Boolean) {
+        viewModelScope.launch {
+            autoStart.setEnabled(enabled)
+            // Tanpa izin ini mulai otomatis selalu berhenti di ADB, jadi tawarannya paling berguna di sini.
+            if (enabled && !adb.canRestoreWirelessDebugging) dialog.value = SettingsDialog.AdbRestore()
+        }
+    }
+
+    fun grantAdbRestore() {
+        if (grantJob?.isActive == true) return
+        dialog.value = SettingsDialog.AdbRestore(isWorking = true)
+        grantJob = viewModelScope.launch {
+            val error = adb.grantRestoreWirelessDebugging()
+            readAdbStatus()
+            // Dialog bisa sudah ditutup user sementara menunggu.
+            dialog.update { current ->
+                if (current is SettingsDialog.AdbRestore) error?.let { SettingsDialog.AdbRestore(error = it) } else current
+            }
+        }
     }
 
     fun turnOffAdbTcp() {
@@ -109,7 +155,7 @@ class SettingsViewModel @Inject constructor(
             // Tunnel yang masih hidup akan mengaktifkan mode TCP lagi saat menyambung ulang.
             controller.disconnect()
             val error = adb.disableTcp()
-            isAdbTcpOn.value = adb.isTcpReady()
+            readAdbStatus()
             // Dialog bisa sudah ditutup user sementara menunggu.
             dialog.update { current ->
                 if (current is SettingsDialog.AdbTcp) error?.let { SettingsDialog.AdbTcp(error = it) } else current
@@ -123,9 +169,13 @@ class SettingsViewModel @Inject constructor(
             controller.disconnect()
             keyStore.delete()
             vpsStore.clear()
+            autoStart.setEnabled(false)
+            log.clear()
             exit.value = SettingsExit.ToHome
         }
     }
+
+    private data class AdbStatus(val isTcpOn: Boolean? = null, val canRestore: Boolean = false)
 
     private fun VpsConfig.toSummary() = VpsSummary(address, remotePort, vpsRemoveScript(this))
 }

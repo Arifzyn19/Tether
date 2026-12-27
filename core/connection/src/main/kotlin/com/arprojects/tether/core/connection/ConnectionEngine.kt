@@ -22,6 +22,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /** Koneksi yang putus lebih cepat dari ini dianggap gagal, agar backoff tidak terus kembali ke nol. */
 private val StableConnection = 30.seconds
+private val WifiCheckTimeout = 1.seconds
 
 internal class ConnectionEngine(
     private val adb: AdbClient,
@@ -53,9 +54,14 @@ internal class ConnectionEngine(
     ): ConnectionProblem {
         var failures = 0
         while (true) {
-            if (network.value == null) onState(ConnectionState.Reconnecting(TunnelError.NoNetwork))
-            val currentNetwork = network.filterNotNull().first()
+            if (network.value == null) {
+                onState(ConnectionState.Reconnecting(TunnelError.NoNetwork))
+                network.first { it != null }
+                onState(ConnectionState.ConnectingVps)
+            }
             prepareAdb(onState)?.let { return it }
+            // Jaringan bisa berganti selama ADB disiapkan.
+            val currentNetwork = network.value ?: continue
 
             var connectedAt: Long? = null
             val error = whileOnNetwork(network, currentNetwork) {
@@ -81,10 +87,20 @@ internal class ConnectionEngine(
     /** Mode TCP hilang saat HP restart atau debugging dimatikan, jadi diperiksa di setiap percobaan. */
     private suspend fun prepareAdb(onState: (ConnectionState) -> Unit): ConnectionProblem? {
         if (adb.isTcpReady()) return null
+        if (adb.canRestoreWirelessDebugging) awaitWifi(onState)
         onState(ConnectionState.PreparingAdb)
         adb.enableTcp()?.let { return ConnectionProblem.AdbNotReady(it) }
         onState(ConnectionState.ConnectingVps)
         return null
+    }
+
+    /** Setelah HP menyala, data seluler biasanya siap lebih dulu daripada WiFi. */
+    private suspend fun awaitWifi(onState: (ConnectionState) -> Unit) {
+        val isOnWifi = networkMonitor.isOnWifi
+        // Sistem melaporkan WiFi yang sudah tersambung sesaat setelah diminta, bukan seketika.
+        if (withTimeoutOrNull(WifiCheckTimeout) { isOnWifi.first { it } } == true) return
+        onState(ConnectionState.WaitingForWifi)
+        isOnWifi.first { it }
     }
 
     private suspend fun holdTunnel(keyPair: SshKeyPair, onOpened: () -> Unit): TunnelError {

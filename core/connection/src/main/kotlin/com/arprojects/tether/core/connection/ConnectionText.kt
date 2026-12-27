@@ -12,12 +12,21 @@ val ConnectionState.titleRes: Int
     get() = when (this) {
         ConnectionState.NotConfigured -> R.string.connection_not_configured
         ConnectionState.Disconnected -> R.string.connection_disconnected
+        ConnectionState.WaitingForWifi -> R.string.connection_waiting_for_wifi
         ConnectionState.PreparingAdb -> R.string.connection_preparing_adb
         ConnectionState.ConnectingVps -> R.string.connection_connecting_vps
         is ConnectionState.Connected -> R.string.connection_connected
         is ConnectionState.Reconnecting -> R.string.connection_reconnecting
         is ConnectionState.ActionRequired -> R.string.connection_action_required
     }
+
+/** Penjelasan di bawah judul status, jika ada. */
+fun ConnectionState.detail(context: Context): String? = when (this) {
+    ConnectionState.WaitingForWifi -> context.getString(R.string.connection_waiting_for_wifi_body)
+    is ConnectionState.Reconnecting -> cause.message(context)
+    is ConnectionState.ActionRequired -> context.getString(problem.messageRes)
+    else -> null
+}
 
 @get:StringRes
 val ConnectionProblem.messageRes: Int
@@ -40,6 +49,7 @@ val AdbError.messageRes: Int
         AdbError.PairingRejected -> R.string.pairing_notice_rejected
         AdbError.TcpNotStarted -> R.string.adb_error_tcp_not_started
         AdbError.TcpStillOn -> R.string.adb_error_tcp_still_on
+        AdbError.PermissionNotGranted -> R.string.adb_error_permission_not_granted
     }
 
 @get:StringRes

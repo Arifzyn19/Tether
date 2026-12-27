@@ -3,6 +3,9 @@ package com.arprojects.tether.core.model
 sealed interface ConnectionState {
     data object NotConfigured : ConnectionState
     data object Disconnected : ConnectionState
+
+    /** Debugging nirkabel hanya bisa dinyalakan ulang saat ada WiFi. */
+    data object WaitingForWifi : ConnectionState
     data object PreparingAdb : ConnectionState
     data object ConnectingVps : ConnectionState
 

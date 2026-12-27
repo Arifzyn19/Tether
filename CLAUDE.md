@@ -4,7 +4,7 @@ Aplikasi Android yang membuat VPS milik user bisa mengontrol HP milik user lewat
 
 - Package: `com.arprojects.tether`
 - Spesifikasi lengkap dan daftar phase: `PROMPT-SAMBUNG.md`. "Sambung" di sana adalah nama kerja lama; nama finalnya Tether.
-- Kerjakan hanya phase yang diminta. Status: kode Phase 0 sampai 2 selesai dan alurnya lolos di emulator Android 13; semuanya menunggu uji di HP dan VPS asli.
+- Kerjakan hanya phase yang diminta. Status: Phase 0 sampai 2 lolos di HP Android 16 dan VPS milik user. Kode Phase 3 selesai dan lolos di emulator Android 13, tetapi uji semalaman dan uji di HP asli belum dilakukan.
 
 Prinsip: setup sekali, sesudahnya satu tombol. Tanpa backend, akun, analytics, iklan, atau root. Satu HP ke satu VPS, Android 11+.
 
@@ -49,6 +49,10 @@ Konfigurasi build bersama ada di `build-logic` (plugin `tether.*`), versi di `gr
 - libadb-android menyimpan konteks TLS secara statis bersama key pertama, jadi key ADB tidak boleh diganti selama proses hidup. Karena itu Reset tidak menghapusnya.
 - `PairingConnectionCtx.close` hanya boleh dipanggil sekali; dua kali merusak memori native.
 - Saat WiFi lepas, Debugging nirkabel ikut mati. adbd tetap hidup hanya jika Debugging USB menyala.
+- Android mematikan Debugging nirkabel setiap restart. `WirelessDebugging` menyalakannya lagi lewat `WRITE_SECURE_SETTINGS`, yang hanya diberikan setelah user menekan Izinkan. Tanpa izin itu user menyalakannya sendiri.
+- Menyalakannya butuh WiFi. Di WiFi yang belum dipercaya, Android mengembalikan setelannya ke 0 dan menampilkan popup persetujuan.
+- Tanpa pengecualian optimasi baterai, Android tidak menghidupkan lagi `ConnectionService` setelah prosesnya mati di latar belakang.
+- `CpuLock` menahan CPU selama ada jaringan. Tanpa itu jeda keepalive dan reconnect ikut berhenti saat HP tidur.
 - Sejak Android 17, mDNS butuh izin `ACCESS_LOCAL_NETWORK`.
 - Emulator selalu membuka port 5555, jadi uji mode TCP di sana dengan port lain.
 - Tanpa notifikasi yang terlihat, `ConnectionManager` menolak menyambung.

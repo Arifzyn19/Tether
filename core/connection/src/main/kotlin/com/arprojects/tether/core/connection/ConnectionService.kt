@@ -6,6 +6,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
+import com.arprojects.tether.core.data.ConnectionLog
 import com.arprojects.tether.core.model.ConnectionState
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -23,6 +24,10 @@ class ConnectionService : LifecycleService() {
     @Inject
     internal lateinit var notifications: ConnectionNotifications
 
+    @Inject
+    internal lateinit var log: ConnectionLog
+
+    private val cpuLock by lazy { CpuLock(this) }
     private var observer: Job? = null
     private var lastStartId = 0
 
@@ -37,16 +42,25 @@ class ConnectionService : LifecycleService() {
         when (intent?.action) {
             ACTION_DISCONNECT -> lifecycleScope.launch { manager.disconnect() }
             // Tanpa intent berarti sistem menghidupkan ulang service setelah proses dimatikan.
-            null -> manager.connect()
+            null -> {
+                log.add(getString(R.string.connection_log_restarted))
+                manager.connect()
+            }
         }
         observer?.cancel()
         observer = lifecycleScope.launch { observeState() }
         return START_STICKY
     }
 
+    override fun onDestroy() {
+        cpuLock.release()
+        super.onDestroy()
+    }
+
     private suspend fun observeState() {
         notifications.clearProblem()
         manager.serviceState.collect { state ->
+            cpuLock.update(state)
             when (state) {
                 ConnectionState.NotConfigured, ConnectionState.Disconnected -> stop()
 
@@ -55,6 +69,7 @@ class ConnectionService : LifecycleService() {
                     stop()
                 }
 
+                ConnectionState.WaitingForWifi,
                 ConnectionState.PreparingAdb,
                 ConnectionState.ConnectingVps,
                 is ConnectionState.Connected,

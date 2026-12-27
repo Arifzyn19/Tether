@@ -29,6 +29,13 @@ internal class FakeAdbClient : AdbClient {
         return enableError
     }
 
+    override var canRestoreWirelessDebugging = false
+
+    override suspend fun grantRestoreWirelessDebugging(): AdbError? {
+        canRestoreWirelessDebugging = true
+        return null
+    }
+
     override suspend fun disableTcp(): AdbError? {
         isReady = false
         return null

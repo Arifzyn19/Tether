@@ -20,11 +20,13 @@ class LibadbClientTest {
     private val keyPair = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair()
     private val tcpPort = ServerSocket(0).use { it.localPort }
     private val discovery = FakeDiscovery()
+    private val wirelessDebugging = FakeWirelessDebugging()
     private val client = LibadbClient(
         keyStore = object : AdbKeyStore {
             override suspend fun getOrCreate() = keyPair.private as RSAPrivateCrtKey
         },
         discovery = discovery,
+        wirelessDebugging = wirelessDebugging,
         tcpPort = tcpPort,
     )
 
@@ -88,6 +90,51 @@ class LibadbClientTest {
     @Test
     fun `layanan yang tidak ditemukan`() = runBlocking {
         assertEquals(AdbError.ServiceNotFound, client.enableTcp())
+    }
+
+    @Test
+    fun `Debugging nirkabel dinyalakan sendiri jika sudah diizinkan`(): Unit = runBlocking {
+        FakeAdbd(keyPair.public, tcpPort).use { adbd ->
+            wirelessDebugging.canTurnOn = true
+            wirelessDebugging.onTurnOn = { discovery.connectPort = flowOf(null, adbd.port) }
+            assertNull(client.enableTcp())
+            assertTrue(client.isTcpReady())
+        }
+    }
+
+    @Test
+    fun `izin diberikan lewat ADB`(): Unit = runBlocking {
+        val commands = mutableListOf<String>()
+        val adbd = FakeAdbd(keyPair.public, tcpPort, onShell = {
+            commands += it
+            wirelessDebugging.canTurnOn = true
+        })
+        adbd.use {
+            it.startTcp()
+            assertNull(client.grantRestoreWirelessDebugging())
+            assertNull(client.grantRestoreWirelessDebugging())
+        }
+        assertEquals(listOf(wirelessDebugging.grantCommand), commands)
+    }
+
+    @Test
+    fun `izin yang ditolak HP dilaporkan`(): Unit = runBlocking {
+        FakeAdbd(keyPair.public, tcpPort).use {
+            it.startTcp()
+            assertEquals(AdbError.PermissionNotGranted, client.grantRestoreWirelessDebugging())
+        }
+    }
+}
+
+private class FakeWirelessDebugging : WirelessDebugging {
+    override val grantCommand = "pm grant"
+
+    @Volatile
+    override var canTurnOn = false
+    var onTurnOn = {}
+    override fun turnOn(): Boolean {
+        if (canTurnOn) onTurnOn()
+        return canTurnOn
     }
 }
 

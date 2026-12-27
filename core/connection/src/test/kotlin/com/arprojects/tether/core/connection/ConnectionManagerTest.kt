@@ -38,6 +38,8 @@ class ConnectionManagerTest {
     private val store = FakeVpsStore()
     private val keyStore = FakeKeyStore()
     private val network = MutableStateFlow<Long?>(WIFI)
+    private val wifi = MutableStateFlow(true)
+    private val changes = mutableListOf<ConnectionState>()
     private val tunnel = FakeTunnelClient()
     private val host = FakeForegroundHost()
     private val adb = FakeAdbClient()
@@ -213,6 +215,63 @@ class ConnectionManagerTest {
         assertEquals(1, adb.enables)
     }
 
+    @Test
+    fun `setelah restart menunggu WiFi lalu lanjut sendiri`() = runTest {
+        adb.isReady = false
+        adb.canRestoreWirelessDebugging = true
+        wifi.value = false
+        val manager = manager()
+        manager.connect()
+        advanceTimeBy(60.minutes)
+        assertEquals(ConnectionState.WaitingForWifi, manager.current())
+        assertEquals(0, adb.enables)
+        wifi.value = true
+        assertTrue(manager.current() is ConnectionState.Connected)
+    }
+
+    @Test
+    fun `tanpa izin memulihkan ADB tidak menunggu WiFi`() = runTest {
+        adb.isReady = false
+        adb.enableError = AdbError.ServiceNotFound
+        wifi.value = false
+        val manager = manager()
+        manager.connect()
+        assertEquals(problem(ConnectionProblem.AdbNotReady(AdbError.ServiceNotFound)), manager.current())
+    }
+
+    @Test
+    fun `jaringan hilang saat ADB disiapkan ditunggu kembali`() = runTest {
+        adb.isReady = false
+        val gate = CompletableDeferred<Unit>()
+        adb.enableGate = gate
+        val manager = manager()
+        manager.connect()
+        manager.current()
+        network.value = null
+        gate.complete(Unit)
+        assertEquals(ConnectionState.Reconnecting(TunnelError.NoNetwork), manager.current())
+        network.value = CELLULAR
+        assertTrue(manager.current() is ConnectionState.Connected)
+    }
+
+    @Test
+    fun `setiap perubahan status dicatat sekali`() = runTest {
+        tunnel.failWith = TunnelError.HostUnreachable
+        val manager = manager()
+        manager.connect()
+        advanceTimeBy(5.minutes)
+        manager.disconnect()
+        manager.disconnect()
+        assertEquals(
+            listOf(
+                ConnectionState.ConnectingVps,
+                ConnectionState.Reconnecting(TunnelError.HostUnreachable),
+                ConnectionState.Disconnected,
+            ),
+            changes,
+        )
+    }
+
     private fun problem(problem: ConnectionProblem) = ConnectionState.ActionRequired(problem)
 
     private fun TestScope.manager() = ConnectionManager(
@@ -223,6 +282,7 @@ class ConnectionManagerTest {
             keyStore = keyStore,
             networkMonitor = object : NetworkMonitor {
                 override val defaultNetwork = network
+                override val isOnWifi = wifi
             },
             backoff = Backoff(Random(1)),
             elapsedMillis = { currentTime },
@@ -230,6 +290,7 @@ class ConnectionManagerTest {
         foregroundHost = host,
         scope = backgroundScope,
         vpsStore = store,
+        onStateChanged = changes::add,
     )
 
     context(scope: TestScope)

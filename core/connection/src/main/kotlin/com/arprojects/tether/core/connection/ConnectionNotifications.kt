@@ -34,7 +34,7 @@ internal class ConnectionNotifications(private val context: Context) {
     fun status(state: ConnectionState): Notification = NotificationCompat.Builder(context, STATUS_CHANNEL)
         .setSmallIcon(R.drawable.ic_notification)
         .setContentTitle(context.getString(state.titleRes))
-        .setContentText((state as? ConnectionState.Reconnecting)?.cause?.message(context))
+        .setContentText(state.detail(context))
         .setContentIntent(context.openAppIntent())
         .setOngoing(true)
         .setOnlyAlertOnce(true)

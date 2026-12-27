@@ -11,4 +11,7 @@ sealed interface AdbError {
     data object PairingRejected : AdbError
     data object TcpNotStarted : AdbError
     data object TcpStillOn : AdbError
+
+    /** HP menolak perintah pemberian izin. Beberapa merek menguncinya di opsi pengembang. */
+    data object PermissionNotGranted : AdbError
 }

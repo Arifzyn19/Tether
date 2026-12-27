@@ -13,6 +13,8 @@ import androidx.navigation.compose.rememberNavController
 import com.arprojects.tether.core.designsystem.theme.TetherMotion
 import com.arprojects.tether.core.designsystem.theme.TetherTheme
 import com.arprojects.tether.feature.home.HomeRoute
+import com.arprojects.tether.feature.settings.BatteryRoute
+import com.arprojects.tether.feature.settings.LogRoute
 import com.arprojects.tether.feature.settings.SettingsExit
 import com.arprojects.tether.feature.settings.SettingsRoute
 import com.arprojects.tether.feature.setup.SetupRoute
@@ -29,6 +31,12 @@ internal data class Setup(val editVps: Boolean = false, val adbOnly: Boolean = f
 
 @Serializable
 internal data object Settings
+
+@Serializable
+internal data object Battery
+
+@Serializable
+internal data object Log
 
 @Composable
 fun TetherNavHost(navController: NavHostController = rememberNavController()) {
@@ -58,12 +66,16 @@ fun TetherNavHost(navController: NavHostController = rememberNavController()) {
                 onBack = { navController.popBackStack<Home>(inclusive = false) },
                 onEditVps = { navController.openOnce(Setup(editVps = true)) },
                 onSetupAdb = { navController.openOnce(Setup(adbOnly = true)) },
+                onOpenBattery = { navController.openOnce(Battery) },
+                onOpenLog = { navController.openOnce(Log) },
                 onExit = { exit ->
                     navController.popBackStack<Home>(inclusive = false)
                     if (exit == SettingsExit.ToSetup) navController.openOnce(Setup())
                 },
             )
         }
+        composable<Battery> { BatteryRoute(onBack = { navController.popBackStack() }) }
+        composable<Log> { LogRoute(onBack = { navController.popBackStack() }) }
     }
 }
 

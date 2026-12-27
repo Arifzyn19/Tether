@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.os.SystemClock
 import com.arprojects.tether.core.adb.AdbClient
+import com.arprojects.tether.core.data.ConnectionLog
 import com.arprojects.tether.core.data.SshKeyStore
 import com.arprojects.tether.core.data.VpsStore
 import com.arprojects.tether.core.tunnel.TunnelClient
@@ -34,6 +35,7 @@ internal object ConnectionModule {
         vpsStore: VpsStore,
         keyStore: SshKeyStore,
         adb: AdbClient,
+        log: ConnectionLog,
     ): ConnectionManager = ConnectionManager(
         engine = ConnectionEngine(
             adb = adb,
@@ -52,6 +54,9 @@ internal object ConnectionModule {
         },
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
         vpsStore = vpsStore,
+        onStateChanged = { state ->
+            log.add(listOfNotNull(context.getString(state.titleRes), state.detail(context)).joinToString(": "))
+        },
     )
 
     @Provides

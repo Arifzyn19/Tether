@@ -18,4 +18,10 @@ interface AdbClient {
     suspend fun enableTcp(connectPort: Int? = null): AdbError?
 
     suspend fun disableTcp(): AdbError?
+
+    /** Izin untuk menyalakan ulang Debugging nirkabel sudah diberikan, sehingga [enableTcp] melakukannya sendiri. */
+    val canRestoreWirelessDebugging: Boolean
+
+    /** Memberi izin di atas ke aplikasi ini lewat ADB. Hanya dipanggil setelah user menyetujuinya. */
+    suspend fun grantRestoreWirelessDebugging(): AdbError?
 }

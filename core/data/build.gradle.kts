@@ -12,4 +12,6 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.bouncycastle.provider)
     implementation(libs.kotlinx.coroutines.android)
+
+    testImplementation(libs.kotlinx.coroutines.test)
 }
