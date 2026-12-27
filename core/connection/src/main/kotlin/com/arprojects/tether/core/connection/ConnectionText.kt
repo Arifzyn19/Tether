@@ -1,0 +1,40 @@
+package com.arprojects.tether.core.connection
+
+import android.content.Context
+import androidx.annotation.StringRes
+import com.arprojects.tether.core.model.ConnectionProblem
+import com.arprojects.tether.core.model.ConnectionState
+import com.arprojects.tether.core.model.TunnelError
+
+@get:StringRes
+val ConnectionState.titleRes: Int
+    get() = when (this) {
+        ConnectionState.NotConfigured -> R.string.connection_not_configured
+        ConnectionState.Disconnected -> R.string.connection_disconnected
+        ConnectionState.PreparingAdb -> R.string.connection_preparing_adb
+        ConnectionState.ConnectingVps -> R.string.connection_connecting_vps
+        is ConnectionState.Connected -> R.string.connection_connected
+        is ConnectionState.Reconnecting -> R.string.connection_reconnecting
+        is ConnectionState.ActionRequired -> R.string.connection_action_required
+    }
+
+@get:StringRes
+val ConnectionProblem.messageRes: Int
+    get() = when (this) {
+        ConnectionProblem.KeyRejected -> R.string.connection_problem_key_rejected
+        ConnectionProblem.KeyMissing -> R.string.connection_problem_key_missing
+        ConnectionProblem.HostKeyNotApproved -> R.string.connection_problem_host_key_not_approved
+        ConnectionProblem.HostKeyChanged -> R.string.connection_problem_host_key_changed
+        ConnectionProblem.NotificationsDisabled -> R.string.connection_problem_notifications_disabled
+    }
+
+fun TunnelError.message(context: Context): String = when (this) {
+    TunnelError.NoNetwork -> context.getString(R.string.connection_error_no_network)
+    TunnelError.HostNotFound -> context.getString(R.string.connection_error_host_not_found)
+    TunnelError.HostUnreachable -> context.getString(R.string.connection_error_host_unreachable)
+    TunnelError.ConnectionLost -> context.getString(R.string.connection_error_connection_lost)
+    is TunnelError.RemotePortBusy -> context.getString(R.string.connection_error_remote_port_busy, port.toString())
+    TunnelError.KeyRejected -> context.getString(R.string.connection_problem_key_rejected)
+    is TunnelError.HostKeyUnknown -> context.getString(R.string.connection_problem_host_key_not_approved)
+    is TunnelError.HostKeyChanged -> context.getString(R.string.connection_problem_host_key_changed)
+}

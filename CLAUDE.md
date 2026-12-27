@@ -4,7 +4,7 @@ Aplikasi Android yang membuat VPS milik user bisa mengontrol HP milik user lewat
 
 - Package: `com.arprojects.tether`
 - Spesifikasi lengkap dan daftar phase: `PROMPT-SAMBUNG.md`. "Sambung" di sana adalah nama kerja lama; nama finalnya Tether.
-- Kerjakan hanya phase yang diminta. Status: Phase 0 selesai.
+- Kerjakan hanya phase yang diminta. Status: kode Phase 0 dan 1 selesai; Phase 1 menunggu uji di HP dan VPS asli.
 
 Prinsip: setup sekali, sesudahnya satu tombol. Tanpa backend, akun, analytics, iklan, atau root. Satu HP ke satu VPS, Android 11+.
 
@@ -37,6 +37,15 @@ Di Windows pakai `gradlew.bat`. Butuh JDK 17+ dan `sdk.dir` di `local.properties
 - `ConnectionState` di `:core:connection` adalah satu-satunya sumber state untuk UI dan notifikasi (tipenya di `:core:model`).
 
 Konfigurasi build bersama ada di `build-logic` (plugin `tether.*`), versi di `gradle/libs.versions.toml`. AGP 9 memakai Kotlin bawaan, jadi jangan pasang `org.jetbrains.kotlin.android`. Versi Kotlin dibatasi oleh dukungan Hilt.
+
+## Keputusan teknis
+
+- `TunnelClient.withTunnel` memegang tunnel selama bloknya berjalan. Membatalkan coroutine menutup socket.
+- Di Android nama provider "BC" dipakai BouncyCastle terpotong. `SshjTunnelClient` menggantinya dengan versi lengkap.
+- Jangan pakai `Channel.reject` dari sshj: pesannya cacat dan OpenSSH memutus seluruh sesi. Lihat `LocalServiceForwarder`.
+- OpenSSH bawaan bisa menahan port remote berjam-jam setelah HP hilang mendadak. Skrip di `VpsScripts` memasang `ClientAliveInterval` khusus akun Tether; user sendiri yang menjalankannya.
+- Tanpa notifikasi yang terlihat, `ConnectionManager` menolak menyambung.
+- Rute navigasi tidak boleh `private`; serializer-nya dicari lewat refleksi dan aplikasi akan crash.
 
 ## Aturan kode
 

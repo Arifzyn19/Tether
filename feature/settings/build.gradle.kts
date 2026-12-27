@@ -5,3 +5,9 @@ plugins {
 android {
     namespace = "com.arprojects.tether.feature.settings"
 }
+
+dependencies {
+    implementation(projects.core.connection)
+    implementation(projects.core.data)
+    implementation(projects.core.tunnel)
+}

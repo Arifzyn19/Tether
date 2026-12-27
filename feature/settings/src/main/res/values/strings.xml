@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_vps">VPS</string>
+    <string name="settings_vps_empty">Belum diisi</string>
+    <string name="settings_remote_port">Port remote</string>
+    <string name="settings_reset">Reset</string>
+    <string name="settings_reset_summary">Hapus VPS dan key dari HP ini</string>
+    <string name="settings_cancel">Batal</string>
+
+    <string name="settings_remote_port_body">Port di VPS yang dipakai adb. Setelah diganti, perintah pemasangan harus dijalankan ulang di VPS.</string>
+    <string name="settings_remote_port_error">Port harus antara 1024 dan 65535.</string>
+    <string name="settings_remote_port_save">Simpan</string>
+
+    <string name="settings_reset_title">Reset Tether?</string>
+    <string name="settings_reset_body">Koneksi diputus, lalu VPS dan key dihapus dari HP ini. Key di VPS tidak ikut terhapus. Salin dan jalankan perintah ini di VPS untuk mencabutnya.</string>
+    <string name="settings_reset_confirm">Reset</string>
+</resources>

@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -24,6 +25,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
+import com.arprojects.tether.core.connection.message
+import com.arprojects.tether.core.connection.messageRes
+import com.arprojects.tether.core.connection.titleRes
 import com.arprojects.tether.core.designsystem.component.CommandField
 import com.arprojects.tether.core.designsystem.component.StatusLabel
 import com.arprojects.tether.core.designsystem.component.StatusTone
@@ -37,6 +41,7 @@ import com.arprojects.tether.core.designsystem.theme.TetherSpacing
 import com.arprojects.tether.core.designsystem.theme.TetherTheme
 import com.arprojects.tether.core.model.ConnectionProblem
 import com.arprojects.tether.core.model.ConnectionState
+import com.arprojects.tether.core.model.TunnelError
 import kotlin.time.Duration.Companion.minutes
 import com.arprojects.tether.core.designsystem.R as DesignR
 
@@ -60,6 +65,7 @@ fun HomeScreen(
                 onClick = { onEvent(HomeEvent.OpenSettings) },
             )
         }
+        val connection = state.connection ?: return@Column
         Box(
             contentAlignment = Alignment.CenterStart,
             modifier = Modifier
@@ -69,6 +75,7 @@ fun HomeScreen(
             // Bisa digulir agar isi tetap terbaca pada font besar atau layar pendek.
             StatusSection(
                 state = state,
+                connection = connection,
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
@@ -76,7 +83,7 @@ fun HomeScreen(
             )
         }
         PrimaryAction(
-            connection = state.connection,
+            connection = connection,
             onEvent = onEvent,
             modifier = Modifier.padding(TetherSpacing.screen),
         )
@@ -84,15 +91,15 @@ fun HomeScreen(
 }
 
 @Composable
-private fun StatusSection(state: HomeUiState, modifier: Modifier = Modifier) {
+private fun StatusSection(state: HomeUiState, connection: ConnectionState, modifier: Modifier = Modifier) {
     Column(verticalArrangement = Arrangement.spacedBy(TetherSpacing.md), modifier = modifier) {
         Crossfade(
-            targetState = state.connection,
+            targetState = connection.titleRes to connection.tone,
             animationSpec = TetherMotion.standard(),
             label = "status",
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        ) { connection ->
-            StatusLabel(text = stringResource(connection.statusText), tone = connection.tone)
+        ) { (title, tone) ->
+            StatusLabel(text = stringResource(title), tone = tone)
         }
 
         if (state.vpsAddress != null) {
@@ -103,23 +110,27 @@ private fun StatusSection(state: HomeUiState, modifier: Modifier = Modifier) {
             )
         }
 
-        when (val connection = state.connection) {
+        when (connection) {
             ConnectionState.NotConfigured -> Text(
                 text = stringResource(R.string.home_not_configured_hint),
                 color = TetherTheme.colors.textSecondary,
             )
 
-            ConnectionState.Connected -> ConnectedDetails(state)
+            is ConnectionState.Connected -> ConnectedDetails(state)
 
             is ConnectionState.ActionRequired -> Text(
-                text = stringResource(connection.problem.message),
+                text = stringResource(connection.problem.messageRes),
                 color = TetherTheme.colors.error,
+            )
+
+            is ConnectionState.Reconnecting -> Text(
+                text = connection.cause.message(LocalContext.current),
+                color = TetherTheme.colors.textSecondary,
             )
 
             ConnectionState.Disconnected,
             ConnectionState.PreparingAdb,
             ConnectionState.ConnectingVps,
-            ConnectionState.Reconnecting,
             -> Unit
         }
     }
@@ -162,8 +173,8 @@ private fun PrimaryAction(
         ConnectionState.ConnectingVps,
         -> R.string.home_action_cancel to HomeEvent.Disconnect
 
-        ConnectionState.Connected,
-        ConnectionState.Reconnecting,
+        is ConnectionState.Connected,
+        is ConnectionState.Reconnecting,
         -> R.string.home_action_disconnect to HomeEvent.Disconnect
 
         is ConnectionState.ActionRequired -> connection.problem.action to HomeEvent.Resolve(connection.problem)
@@ -176,37 +187,25 @@ private fun PrimaryAction(
     )
 }
 
-@get:StringRes
-private val ConnectionState.statusText: Int
-    get() = when (this) {
-        ConnectionState.NotConfigured -> R.string.home_status_not_configured
-        ConnectionState.Disconnected -> R.string.home_status_disconnected
-        ConnectionState.PreparingAdb -> R.string.home_status_preparing_adb
-        ConnectionState.ConnectingVps -> R.string.home_status_connecting_vps
-        ConnectionState.Connected -> R.string.home_status_connected
-        ConnectionState.Reconnecting -> R.string.home_status_reconnecting
-        is ConnectionState.ActionRequired -> R.string.home_status_action_required
-    }
-
 private val ConnectionState.tone: StatusTone
     get() = when (this) {
-        ConnectionState.Connected -> StatusTone.Connected
+        is ConnectionState.Connected -> StatusTone.Connected
         is ConnectionState.ActionRequired -> StatusTone.Error
         else -> StatusTone.Neutral
     }
 
 @get:StringRes
-private val ConnectionProblem.message: Int
-    get() = when (this) {
-        ConnectionProblem.KeyRejected -> R.string.home_problem_key_rejected
-        ConnectionProblem.HostKeyChanged -> R.string.home_problem_host_key_changed
-    }
-
-@get:StringRes
 private val ConnectionProblem.action: Int
     get() = when (this) {
-        ConnectionProblem.KeyRejected -> R.string.home_action_reinstall_key
-        ConnectionProblem.HostKeyChanged -> R.string.home_action_check_fingerprint
+        ConnectionProblem.KeyRejected,
+        ConnectionProblem.KeyMissing,
+        -> R.string.home_action_reinstall_key
+
+        ConnectionProblem.HostKeyNotApproved,
+        ConnectionProblem.HostKeyChanged,
+        -> R.string.home_action_check_fingerprint
+
+        ConnectionProblem.NotificationsDisabled -> R.string.home_action_allow_notifications
     }
 
 private class HomePreviewStates : PreviewParameterProvider<HomeUiState> {
@@ -214,11 +213,12 @@ private class HomePreviewStates : PreviewParameterProvider<HomeUiState> {
         ConnectionState.NotConfigured,
         ConnectionState.Disconnected,
         ConnectionState.ConnectingVps,
-        ConnectionState.Connected,
+        ConnectionState.Connected(sinceMillis = 0),
+        ConnectionState.Reconnecting(TunnelError.RemotePortBusy(15555)),
         ConnectionState.ActionRequired(ConnectionProblem.HostKeyChanged),
     ).map { connection ->
         if (connection == ConnectionState.NotConfigured) {
-            HomeUiState()
+            HomeUiState(connection)
         } else {
             HomeUiState(
                 connection = connection,
@@ -244,7 +244,7 @@ private fun HomeScreenLargeFontPreview() {
     TetherTheme {
         HomeScreen(
             appName = "Tether",
-            state = HomePreviewStates().values.first { it.connection == ConnectionState.Connected },
+            state = HomePreviewStates().values.first { it.connection is ConnectionState.Connected },
             onEvent = {},
         )
     }

@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.tether.android.library)
+    alias(libs.plugins.tether.hilt)
 }
 
 android {
@@ -11,4 +12,9 @@ dependencies {
     implementation(projects.core.data)
     implementation(projects.core.adb)
     implementation(projects.core.tunnel)
+    implementation(libs.androidx.core)
+    implementation(libs.androidx.lifecycle.service)
+    implementation(libs.kotlinx.coroutines.android)
+
+    testImplementation(libs.kotlinx.coroutines.test)
 }

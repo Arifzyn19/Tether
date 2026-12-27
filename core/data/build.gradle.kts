@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.tether.android.library)
+    alias(libs.plugins.tether.hilt)
 }
 
 android {
@@ -8,4 +9,7 @@ android {
 
 dependencies {
     implementation(projects.core.model)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.bouncycastle.provider)
+    implementation(libs.kotlinx.coroutines.android)
 }

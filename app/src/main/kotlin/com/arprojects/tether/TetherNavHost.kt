@@ -1,27 +1,68 @@
 package com.arprojects.tether
 
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.arprojects.tether.feature.home.HomeScreen
-import com.arprojects.tether.feature.home.HomeUiState
+import com.arprojects.tether.core.designsystem.theme.TetherMotion
+import com.arprojects.tether.core.designsystem.theme.TetherTheme
+import com.arprojects.tether.feature.home.HomeRoute
+import com.arprojects.tether.feature.settings.SettingsExit
+import com.arprojects.tether.feature.settings.SettingsRoute
+import com.arprojects.tether.feature.setup.SetupRoute
 import kotlinx.serialization.Serializable
 
+// Rute tidak boleh private: Navigation mencari serializer-nya lewat refleksi.
+
 @Serializable
-private data object HomeRoute
+internal data object Home
+
+/** Nama [editVps] dibaca SetupViewModel lewat `EDIT_VPS_ARGUMENT`. */
+@Serializable
+internal data class Setup(val editVps: Boolean = false)
+
+@Serializable
+internal data object Settings
 
 @Composable
-fun TetherNavHost() {
-    NavHost(navController = rememberNavController(), startDestination = HomeRoute) {
-        composable<HomeRoute> {
-            // Statis sampai :core:connection menyediakan state yang sebenarnya.
-            HomeScreen(
+fun TetherNavHost(navController: NavHostController = rememberNavController()) {
+    NavHost(
+        navController = navController,
+        startDestination = Home,
+        enterTransition = { fadeIn(TetherMotion.standard()) },
+        exitTransition = { fadeOut(TetherMotion.standard()) },
+        modifier = Modifier.background(TetherTheme.colors.background),
+    ) {
+        composable<Home> {
+            HomeRoute(
                 appName = stringResource(R.string.app_name),
-                state = HomeUiState(),
-                onEvent = {},
+                onOpenSettings = { navController.openOnce(Settings) },
+                onOpenSetup = { navController.openOnce(Setup()) },
+            )
+        }
+        composable<Setup> {
+            SetupRoute(
+                onExit = { navController.popBackStack() },
+                onDone = { navController.popBackStack<Home>(inclusive = false) },
+            )
+        }
+        composable<Settings> {
+            SettingsRoute(
+                onBack = { navController.popBackStack<Home>(inclusive = false) },
+                onEditVps = { navController.openOnce(Setup(editVps = true)) },
+                onExit = { exit ->
+                    navController.popBackStack<Home>(inclusive = false)
+                    if (exit == SettingsExit.ToSetup) navController.openOnce(Setup())
+                },
             )
         }
     }
 }
+
+private fun NavHostController.openOnce(route: Any) = navigate(route) { launchSingleTop = true }

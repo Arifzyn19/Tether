@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Siapkan VPS</string>
+    <string name="setup_step">Langkah %1$d/%2$d</string>
+
+    <string name="setup_form_title">Alamat VPS</string>
+    <string name="setup_form_host">Host atau IP</string>
+    <string name="setup_form_host_error">Isi nama host atau alamat IP saja, tanpa http.</string>
+    <string name="setup_form_port">Port SSH</string>
+    <string name="setup_form_port_error">Port harus antara 1 dan 65535.</string>
+    <string name="setup_form_username">Username</string>
+    <string name="setup_form_username_hint">Sebaiknya pakai akun khusus. Akun yang belum ada akan dibuat tanpa akses login.</string>
+    <string name="setup_form_username_error">Pakai huruf kecil, angka, tanda hubung, atau garis bawah.</string>
+    <string name="setup_form_next">Lanjut</string>
+
+    <string name="setup_install_title">Pasang key di VPS</string>
+    <string name="setup_install_body">Jalankan perintah ini di VPS dengan akun yang punya akses sudo. Isinya memasang key HP ini di akun %1$s, membatasinya ke port %2$s di loopback, dan menambah setelan SSH khusus akun itu agar port cepat lepas saat koneksi putus.</string>
+    <string name="setup_install_test">Tes koneksi</string>
+    <string name="setup_install_testing">Mengetes koneksi</string>
+    <string name="setup_install_key_rejected">VPS menolak key. Jalankan perintah di atas, lalu tes lagi.</string>
+    <string name="setup_install_port_busy">Port %1$s di VPS tidak bisa dibuka. Pastikan perintah di atas sudah dijalankan dan port itu tidak dipakai, lalu tes lagi.</string>
+
+    <string name="setup_host_key_title">Cocokkan fingerprint</string>
+    <string name="setup_host_key_body">Pastikan fingerprint ini sama dengan milik VPS sebelum menyetujuinya.</string>
+    <string name="setup_host_key_check">Lihat fingerprint di VPS</string>
+    <string name="setup_host_key_approve">Setujui dan lanjutkan</string>
+    <string name="setup_host_key_changed_title">Identitas VPS berubah</string>
+    <string name="setup_host_key_changed_body">Ini wajar jika VPS baru dipasang ulang. Jika tidak, bisa jadi ada yang menyamar sebagai VPS kamu. Jangan setujui sebelum cocok.</string>
+    <string name="setup_host_key_old">Sebelumnya</string>
+    <string name="setup_host_key_new">Sekarang</string>
+    <string name="setup_host_key_approve_new">Setujui fingerprint baru</string>
+    <string name="setup_host_key_reject">Batalkan</string>
+</resources>

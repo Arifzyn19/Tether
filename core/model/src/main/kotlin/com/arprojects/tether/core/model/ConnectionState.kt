@@ -5,13 +5,18 @@ sealed interface ConnectionState {
     data object Disconnected : ConnectionState
     data object PreparingAdb : ConnectionState
     data object ConnectingVps : ConnectionState
-    data object Connected : ConnectionState
-    data object Reconnecting : ConnectionState
+
+    /** [sinceMillis] memakai jam `elapsedRealtime`, yang tetap berjalan saat HP tidur. */
+    data class Connected(val sinceMillis: Long) : ConnectionState
+    data class Reconnecting(val cause: TunnelError) : ConnectionState
     data class ActionRequired(val problem: ConnectionProblem) : ConnectionState
 }
 
 /** Masalah yang tidak sembuh sendiri, sehingga reconnect berhenti dan menunggu user. */
 sealed interface ConnectionProblem {
     data object KeyRejected : ConnectionProblem
+    data object KeyMissing : ConnectionProblem
+    data object HostKeyNotApproved : ConnectionProblem
     data object HostKeyChanged : ConnectionProblem
+    data object NotificationsDisabled : ConnectionProblem
 }

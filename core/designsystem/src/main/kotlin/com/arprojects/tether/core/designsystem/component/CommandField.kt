@@ -61,7 +61,13 @@ fun CommandField(command: String, modifier: Modifier = Modifier) {
                 .weight(1f)
                 .padding(vertical = TetherSpacing.sm),
         )
-        Crossfade(targetState = copied, animationSpec = TetherMotion.fast(), label = "copied") { isCopied ->
+        Crossfade(
+            targetState = copied,
+            animationSpec = TetherMotion.fast(),
+            label = "copied",
+            // Di skrip panjang, tombol yang ikut ke tengah akan berada di luar layar.
+            modifier = Modifier.align(Alignment.Top),
+        ) { isCopied ->
             TetherIconButton(
                 icon = if (isCopied) R.drawable.ic_check else R.drawable.ic_copy,
                 contentDescription = stringResource(

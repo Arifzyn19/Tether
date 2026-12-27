@@ -5,3 +5,9 @@ plugins {
 android {
     namespace = "com.arprojects.tether.feature.home"
 }
+
+dependencies {
+    implementation(projects.core.connection)
+    implementation(projects.core.data)
+    implementation(libs.androidx.activity.compose)
+}
