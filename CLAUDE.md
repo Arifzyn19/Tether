@@ -4,7 +4,7 @@ Aplikasi Android yang membuat VPS milik user bisa mengontrol HP milik user lewat
 
 - Package: `com.arprojects.tether`
 - Spesifikasi lengkap dan daftar phase: `PROMPT-SAMBUNG.md`. "Sambung" di sana adalah nama kerja lama; nama finalnya Tether.
-- Kerjakan hanya phase yang diminta. Status: Phase 0 sampai 3 lolos di HP Android 16 dan VPS milik user. Kode Phase 4 selesai dan build release lolos di emulator Android 13; uji APK release di HP asli belum dilakukan.
+- Kerjakan hanya phase yang diminta. Status: Phase 0 sampai 4 lolos di HP Android 16 dan VPS milik user.
 
 Prinsip: setup sekali, sesudahnya satu tombol. Tanpa backend, akun, analytics, iklan, atau root. Satu HP ke satu VPS, Android 11+.
 
@@ -18,7 +18,7 @@ Prinsip: setup sekali, sesudahnya satu tombol. Tanpa backend, akun, analytics, i
 
 Di Windows pakai `gradlew.bat`. Butuh JDK 17+ dan `sdk.dir` di `local.properties`.
 
-Release: `./gradlew assembleRelease` dengan `keystore.properties` (lihat `README.md`). Tanpa file itu APK release tidak ditandatangani; jangan commit keystore atau sandinya.
+Release: `./gradlew assembleRelease` dengan `keystore.properties` (lihat `README.md`). Tanpa file itu APK release tidak ditandatangani; jangan commit keystore atau sandinya. APK rilis publik harus selalu memakai keystore milik user yang sama (sertifikatnya ada di `README.md`) dan `versionCode` yang naik.
 
 ## Modul
 
