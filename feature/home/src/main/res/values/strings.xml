@@ -11,6 +11,7 @@
     <string name="home_action_disconnect">Putuskan</string>
     <string name="home_action_reinstall_key">Pasang ulang key</string>
     <string name="home_action_check_fingerprint">Periksa fingerprint</string>
+    <string name="home_action_check_vps">Periksa VPS</string>
     <string name="home_action_allow_notifications">Izinkan notifikasi</string>
     <string name="home_action_open_developer_options">Buka opsi pengembang</string>
     <string name="home_action_setup_adb">Siapkan ADB</string>

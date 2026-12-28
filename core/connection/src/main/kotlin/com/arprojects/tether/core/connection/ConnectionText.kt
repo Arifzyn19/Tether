@@ -35,6 +35,7 @@ val ConnectionProblem.messageRes: Int
         ConnectionProblem.KeyMissing -> R.string.connection_problem_key_missing
         ConnectionProblem.HostKeyNotApproved -> R.string.connection_problem_host_key_not_approved
         ConnectionProblem.HostKeyChanged -> R.string.connection_problem_host_key_changed
+        ConnectionProblem.RemotePortRefused -> R.string.connection_problem_remote_port_refused
         ConnectionProblem.NotificationsDisabled -> R.string.connection_problem_notifications_disabled
         is ConnectionProblem.AdbNotReady -> error.messageRes
     }

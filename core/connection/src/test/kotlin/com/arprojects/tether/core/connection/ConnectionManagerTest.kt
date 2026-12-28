@@ -93,6 +93,49 @@ class ConnectionManagerTest {
     }
 
     @Test
+    fun `port yang ditolak terlalu lama berhenti dicoba dan meminta tindakan`() = runTest {
+        tunnel.failWith = TunnelError.RemotePortBusy(15555)
+        val manager = manager()
+        manager.connect()
+        advanceTimeBy(29.minutes)
+        assertEquals(ConnectionState.Reconnecting(TunnelError.RemotePortBusy(15555)), manager.current())
+        advanceTimeBy(2.minutes)
+        assertEquals(problem(ConnectionProblem.RemotePortRefused), manager.current())
+        val attempts = tunnel.attempts
+        advanceTimeBy(60.minutes)
+        manager.current()
+        assertEquals(attempts, tunnel.attempts)
+    }
+
+    @Test
+    fun `port yang baru lepas setelah 20 menit tetap pulih sendiri`() = runTest {
+        tunnel.failWith = TunnelError.RemotePortBusy(15555)
+        val manager = manager()
+        manager.connect()
+        advanceTimeBy(20.minutes)
+        tunnel.failWith = null
+        advanceTimeBy(1.minutes)
+        assertTrue(manager.current() is ConnectionState.Connected)
+    }
+
+    @Test
+    fun `lama penolakan port dihitung ulang setelah gangguan lain`() = runTest {
+        tunnel.failWith = TunnelError.RemotePortBusy(15555)
+        val manager = manager()
+        manager.connect()
+        advanceTimeBy(20.minutes)
+        network.value = null
+        advanceTimeBy(60.minutes)
+        network.value = WIFI
+        advanceTimeBy(20.minutes)
+        tunnel.failWith = TunnelError.HostUnreachable
+        advanceTimeBy(1.minutes)
+        tunnel.failWith = TunnelError.RemotePortBusy(15555)
+        advanceTimeBy(20.minutes)
+        assertEquals(ConnectionState.Reconnecting(TunnelError.RemotePortBusy(15555)), manager.current())
+    }
+
+    @Test
     fun `mode pesawat menunggu tanpa mencoba lalu langsung pulih`() = runTest {
         val manager = manager()
         manager.connect()

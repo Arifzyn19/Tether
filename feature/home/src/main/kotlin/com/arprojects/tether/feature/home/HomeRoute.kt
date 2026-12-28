@@ -67,6 +67,7 @@ fun HomeRoute(
                     ConnectionProblem.KeyMissing,
                     ConnectionProblem.HostKeyNotApproved,
                     ConnectionProblem.HostKeyChanged,
+                    ConnectionProblem.RemotePortRefused,
                     -> onOpenSetup()
 
                     ConnectionProblem.AdbNotReady(AdbError.ServiceNotFound) -> {
