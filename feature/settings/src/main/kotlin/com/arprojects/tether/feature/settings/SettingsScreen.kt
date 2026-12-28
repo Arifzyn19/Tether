@@ -14,6 +14,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import com.arprojects.tether.core.connection.messageRes
 import com.arprojects.tether.core.designsystem.component.CommandField
@@ -183,6 +186,7 @@ private fun DialogError(error: AdbError) {
         text = stringResource(error.messageRes),
         style = TetherTheme.typography.caption,
         color = TetherTheme.colors.error,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     )
 }
 

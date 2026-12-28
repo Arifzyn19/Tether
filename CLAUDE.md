@@ -4,7 +4,7 @@ Aplikasi Android yang membuat VPS milik user bisa mengontrol HP milik user lewat
 
 - Package: `com.arprojects.tether`
 - Spesifikasi lengkap dan daftar phase: `PROMPT-SAMBUNG.md`. "Sambung" di sana adalah nama kerja lama; nama finalnya Tether.
-- Kerjakan hanya phase yang diminta. Status: Phase 0 sampai 2 lolos di HP Android 16 dan VPS milik user. Kode Phase 3 selesai dan lolos di emulator Android 13, tetapi uji semalaman dan uji di HP asli belum dilakukan.
+- Kerjakan hanya phase yang diminta. Status: Phase 0 sampai 3 lolos di HP Android 16 dan VPS milik user. Kode Phase 4 selesai dan build release lolos di emulator Android 13; uji APK release di HP asli belum dilakukan.
 
 Prinsip: setup sekali, sesudahnya satu tombol. Tanpa backend, akun, analytics, iklan, atau root. Satu HP ke satu VPS, Android 11+.
 
@@ -17,6 +17,8 @@ Prinsip: setup sekali, sesudahnya satu tombol. Tanpa backend, akun, analytics, i
 ```
 
 Di Windows pakai `gradlew.bat`. Butuh JDK 17+ dan `sdk.dir` di `local.properties`.
+
+Release: `./gradlew assembleRelease` dengan `keystore.properties` (lihat `README.md`). Tanpa file itu APK release tidak ditandatangani; jangan commit keystore atau sandinya.
 
 ## Modul
 
@@ -91,6 +93,8 @@ Konfigurasi build bersama ada di `build-logic` (plugin `tether.*`), versi di `gr
 - Ikon Lucide sebagai vector drawable, stroke 1.5.
 - Gerak 150 sampai 250ms lewat `TetherMotion`, tidak ada animasi terus-menerus. Compose otomatis mengikuti pengaturan "Hapus animasi" sistem.
 - Dilarang: gradient, glow, blur, bayangan tebal, ungu, biru neon, emoji, kartu dalam kartu, badge di mana-mana, ikon dalam lingkaran berwarna, teks marketing, komponen Material mentah.
+- Tombol utama di bawah layar memakai `TetherActionLayout`, supaya isinya tetap terbaca di layar pendek dan font besar.
+- Saat ikon tombol berganti, node tombolnya harus tetap sama. Jika diganti, fokus TalkBack hilang.
 - Setiap komponen dan layar punya preview gelap dan terang (`@ThemePreviews`).
 
 ## Akhir phase

@@ -5,20 +5,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -27,6 +26,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import com.arprojects.tether.core.connection.PairingState
 import com.arprojects.tether.core.connection.message
 import com.arprojects.tether.core.designsystem.component.CommandField
+import com.arprojects.tether.core.designsystem.component.TetherActionLayout
 import com.arprojects.tether.core.designsystem.component.TetherButton
 import com.arprojects.tether.core.designsystem.component.TetherButtonStyle
 import com.arprojects.tether.core.designsystem.component.TetherTextField
@@ -82,12 +82,29 @@ fun SetupScreen(
 }
 
 @Composable
-private fun ColumnScope.FormStep(state: SetupUiState.Form, onEvent: (SetupEvent) -> Unit) {
+private fun FormStep(state: SetupUiState.Form, onEvent: (SetupEvent) -> Unit) {
     val host = rememberTextFieldState(state.initial?.host.orEmpty())
     val sshPort = rememberTextFieldState((state.initial?.sshPort ?: DEFAULT_SSH_PORT).toString())
     val username = rememberTextFieldState(state.initial?.username.orEmpty())
 
-    StepContent(step = 1, title = stringResource(R.string.setup_form_title)) {
+    Step(
+        step = 1,
+        title = stringResource(R.string.setup_form_title),
+        actions = {
+            TetherButton(
+                text = stringResource(R.string.setup_form_next),
+                onClick = {
+                    onEvent(
+                        SetupEvent.SubmitForm(
+                            host = host.text.toString(),
+                            sshPort = sshPort.text.toString(),
+                            username = username.text.toString(),
+                        ),
+                    )
+                },
+            )
+        },
+    ) {
         TetherTextField(
             state = host,
             label = stringResource(R.string.setup_form_host),
@@ -120,54 +137,56 @@ private fun ColumnScope.FormStep(state: SetupUiState.Form, onEvent: (SetupEvent)
             SecondaryText(stringResource(R.string.setup_form_username_hint))
         }
     }
-    StepActions {
-        TetherButton(
-            text = stringResource(R.string.setup_form_next),
-            onClick = {
-                onEvent(
-                    SetupEvent.SubmitForm(
-                        host = host.text.toString(),
-                        sshPort = sshPort.text.toString(),
-                        username = username.text.toString(),
-                    ),
-                )
-            },
-        )
-    }
 }
 
 @Composable
-private fun ColumnScope.InstallStep(state: SetupUiState.Install, onEvent: (SetupEvent) -> Unit) {
-    StepContent(step = 2, title = stringResource(R.string.setup_install_title)) {
+private fun InstallStep(state: SetupUiState.Install, onEvent: (SetupEvent) -> Unit) {
+    Step(
+        step = 2,
+        title = stringResource(R.string.setup_install_title),
+        actions = {
+            if (state.test is TestState.Failed) {
+                Text(
+                    text = state.test.error.testMessage(),
+                    style = TetherTheme.typography.caption,
+                    color = TetherTheme.colors.error,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
+            val isRunning = state.test == TestState.Running
+            TetherButton(
+                text = stringResource(if (isRunning) R.string.setup_install_testing else R.string.setup_install_test),
+                enabled = !isRunning,
+                onClick = { onEvent(SetupEvent.Test) },
+            )
+        },
+    ) {
         SecondaryText(stringResource(R.string.setup_install_body, state.username, state.remotePort.toString()))
         CommandField(command = state.script)
     }
-    StepActions {
-        if (state.test is TestState.Failed) {
-            Text(
-                text = state.test.error.testMessage(),
-                style = TetherTheme.typography.caption,
-                color = TetherTheme.colors.error,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            )
-        }
-        val isRunning = state.test == TestState.Running
-        TetherButton(
-            text = stringResource(if (isRunning) R.string.setup_install_testing else R.string.setup_install_test),
-            enabled = !isRunning,
-            onClick = { onEvent(SetupEvent.Test) },
-        )
-    }
 }
 
 @Composable
-private fun ColumnScope.FinishStep(
+private fun FinishStep(
     state: SetupUiState.Finish,
     isUsbDebuggingOn: Boolean,
     onEvent: (SetupEvent) -> Unit,
     onOpenDeveloperOptions: () -> Unit,
 ) {
-    StepContent(step = 4, title = stringResource(R.string.setup_finish_title)) {
+    Step(
+        step = 4,
+        title = stringResource(R.string.setup_finish_title),
+        actions = {
+            TetherButton(text = stringResource(R.string.setup_finish_action), onClick = { onEvent(SetupEvent.Connect) })
+            if (!isUsbDebuggingOn) {
+                TetherButton(
+                    text = stringResource(R.string.setup_adb_open_options),
+                    style = TetherButtonStyle.Secondary,
+                    onClick = onOpenDeveloperOptions,
+                )
+            }
+        },
+    ) {
         if (!isUsbDebuggingOn) {
             Text(text = stringResource(R.string.setup_finish_usb_off), color = TetherTheme.colors.error)
         }
@@ -176,24 +195,27 @@ private fun ColumnScope.FinishStep(
         Labeled(stringResource(R.string.setup_finish_connect)) { CommandField(command = state.adbCommand) }
         SecondaryText(stringResource(R.string.setup_finish_approve))
     }
-    StepActions {
-        TetherButton(text = stringResource(R.string.setup_finish_action), onClick = { onEvent(SetupEvent.Connect) })
-        if (!isUsbDebuggingOn) {
-            TetherButton(
-                text = stringResource(R.string.setup_adb_open_options),
-                style = TetherButtonStyle.Secondary,
-                onClick = onOpenDeveloperOptions,
-            )
-        }
-    }
 }
 
 @Composable
-private fun ColumnScope.HostKeyStep(test: TestState.ConfirmHostKey, onEvent: (SetupEvent) -> Unit) {
+private fun HostKeyStep(test: TestState.ConfirmHostKey, onEvent: (SetupEvent) -> Unit) {
     val isChanged = test.previous != null
-    StepContent(
+    Step(
         step = 2,
         title = stringResource(if (isChanged) R.string.setup_host_key_changed_title else R.string.setup_host_key_title),
+        actions = {
+            TetherButton(
+                text = stringResource(
+                    if (isChanged) R.string.setup_host_key_approve_new else R.string.setup_host_key_approve,
+                ),
+                onClick = { onEvent(SetupEvent.ApproveHostKey(test.offered)) },
+            )
+            TetherButton(
+                text = stringResource(R.string.setup_host_key_reject),
+                style = TetherButtonStyle.Secondary,
+                onClick = { onEvent(SetupEvent.RejectHostKey) },
+            )
+        },
     ) {
         SecondaryText(
             stringResource(if (isChanged) R.string.setup_host_key_changed_body else R.string.setup_host_key_body),
@@ -208,32 +230,25 @@ private fun ColumnScope.HostKeyStep(test: TestState.ConfirmHostKey, onEvent: (Se
             CommandField(command = test.offered.inspectCommand)
         }
     }
-    StepActions {
-        TetherButton(
-            text = stringResource(
-                if (isChanged) R.string.setup_host_key_approve_new else R.string.setup_host_key_approve,
-            ),
-            onClick = { onEvent(SetupEvent.ApproveHostKey(test.offered)) },
-        )
-        TetherButton(
-            text = stringResource(R.string.setup_host_key_reject),
-            style = TetherButtonStyle.Secondary,
-            onClick = { onEvent(SetupEvent.RejectHostKey) },
-        )
-    }
 }
 
+/** Setiap langkah punya judul panel sendiri agar TalkBack mengumumkan perpindahannya. */
 @Composable
-internal fun ColumnScope.StepContent(step: Int, title: String, content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(TetherSpacing.xl),
-        modifier = Modifier
-            .weight(1f)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = TetherSpacing.screen, vertical = TetherSpacing.lg),
-    ) {
+internal fun Step(
+    step: Int,
+    title: String,
+    actions: (@Composable ColumnScope.() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    TetherActionLayout(actions = actions, modifier = Modifier.semantics { paneTitle = title }) {
         Column(verticalArrangement = Arrangement.spacedBy(TetherSpacing.xs)) {
-            SecondaryText(stringResource(R.string.setup_step, step, STEP_COUNT))
+            val stepDescription = stringResource(R.string.setup_step_description, step, STEP_COUNT)
+            Text(
+                text = stringResource(R.string.setup_step, step, STEP_COUNT),
+                style = TetherTheme.typography.caption,
+                color = TetherTheme.colors.textSecondary,
+                modifier = Modifier.semantics { contentDescription = stepDescription },
+            )
             Text(
                 text = title,
                 style = TetherTheme.typography.headline,
@@ -242,15 +257,6 @@ internal fun ColumnScope.StepContent(step: Int, title: String, content: @Composa
         }
         content()
     }
-}
-
-@Composable
-internal fun StepActions(content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(TetherSpacing.md),
-        modifier = Modifier.padding(TetherSpacing.screen),
-        content = content,
-    )
 }
 
 @Composable

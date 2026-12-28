@@ -5,10 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.arprojects.tether.core.designsystem.component.TetherActionLayout
 import com.arprojects.tether.core.designsystem.component.TetherButton
 import com.arprojects.tether.core.designsystem.component.TetherButtonStyle
 import com.arprojects.tether.core.designsystem.component.TetherTopBar
@@ -63,12 +61,17 @@ internal fun BatteryScreen(
             .safeDrawingPadding(),
     ) {
         TetherTopBar(title = stringResource(R.string.settings_battery), onBack = onBack)
-        Column(
-            verticalArrangement = Arrangement.spacedBy(TetherSpacing.xl),
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = TetherSpacing.screen, vertical = TetherSpacing.lg),
+        TetherActionLayout(
+            actions = {
+                if (!isUnrestricted) {
+                    TetherButton(text = stringResource(R.string.battery_allow), onClick = onRequestUnrestricted)
+                }
+                TetherButton(
+                    text = stringResource(R.string.battery_open_app_info),
+                    onClick = onOpenAppInfo,
+                    style = TetherButtonStyle.Secondary,
+                )
+            },
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(TetherSpacing.sm)) {
                 Text(
@@ -83,19 +86,6 @@ internal fun BatteryScreen(
                 HorizontalDivider(thickness = TetherDimens.border, color = TetherTheme.colors.border)
                 BrandGuide(brand, isOwn = brand == ownBrand)
             }
-        }
-        Column(
-            verticalArrangement = Arrangement.spacedBy(TetherSpacing.sm),
-            modifier = Modifier.padding(TetherSpacing.screen),
-        ) {
-            if (!isUnrestricted) {
-                TetherButton(text = stringResource(R.string.battery_allow), onClick = onRequestUnrestricted)
-            }
-            TetherButton(
-                text = stringResource(R.string.battery_open_app_info),
-                onClick = onOpenAppInfo,
-                style = TetherButtonStyle.Secondary,
-            )
         }
     }
 }

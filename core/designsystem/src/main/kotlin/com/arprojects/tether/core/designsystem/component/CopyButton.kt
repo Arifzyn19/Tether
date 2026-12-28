@@ -1,7 +1,6 @@
 package com.arprojects.tether.core.designsystem.component
 
 import android.content.ClipData
-import androidx.compose.animation.Crossfade
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -14,8 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import com.arprojects.tether.core.designsystem.R
-import com.arprojects.tether.core.designsystem.theme.TetherMotion
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 
@@ -36,20 +37,12 @@ fun CopyButton(text: String, modifier: Modifier = Modifier) {
         copied = false
     }
 
-    Crossfade(
-        targetState = copied,
-        animationSpec = TetherMotion.fast(),
-        label = "copied",
-        modifier = modifier,
-    ) { isCopied ->
-        TetherIconButton(
-            icon = if (isCopied) R.drawable.ic_check else R.drawable.ic_copy,
-            contentDescription = stringResource(
-                if (isCopied) R.string.designsystem_copied else R.string.designsystem_copy,
-            ),
-            onClick = { copyRequests++ },
-        )
-    }
+    TetherIconButton(
+        icon = if (copied) R.drawable.ic_check else R.drawable.ic_copy,
+        contentDescription = stringResource(if (copied) R.string.designsystem_copied else R.string.designsystem_copy),
+        onClick = { copyRequests++ },
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }
 
 @ThemePreviews

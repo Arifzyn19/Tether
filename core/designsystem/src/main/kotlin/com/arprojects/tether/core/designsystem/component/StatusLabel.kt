@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.sp
 import com.arprojects.tether.core.designsystem.theme.TetherSpacing
 import com.arprojects.tether.core.designsystem.theme.TetherTheme
 
-private val MinStatusSize = 16.sp
+private val MinStatusSize = 12.sp
 
 enum class StatusTone { Neutral, Connected, Error }
 

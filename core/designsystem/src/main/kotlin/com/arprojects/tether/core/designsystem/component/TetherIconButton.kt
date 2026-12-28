@@ -1,6 +1,7 @@
 package com.arprojects.tether.core.designsystem.component
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -14,8 +15,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.arprojects.tether.core.designsystem.R
 import com.arprojects.tether.core.designsystem.theme.TetherDimens
+import com.arprojects.tether.core.designsystem.theme.TetherMotion
 import com.arprojects.tether.core.designsystem.theme.TetherShape
 import com.arprojects.tether.core.designsystem.theme.TetherTheme
 
@@ -39,14 +43,18 @@ fun TetherIconButton(
                 indication = ripple(color = color),
                 role = Role.Button,
                 onClick = onClick,
-            ),
+            )
+            .semantics { this.contentDescription = contentDescription },
     ) {
-        Icon(
-            painter = painterResource(icon),
-            contentDescription = contentDescription,
-            tint = color,
-            modifier = Modifier.size(TetherDimens.icon),
-        )
+        // Hanya gambarnya yang berganti. Jika tombolnya ikut diganti, fokus TalkBack hilang.
+        Crossfade(targetState = icon, animationSpec = TetherMotion.fast(), label = "icon") { currentIcon ->
+            Icon(
+                painter = painterResource(currentIcon),
+                contentDescription = null,
+                tint = color,
+                modifier = Modifier.size(TetherDimens.icon),
+            )
+        }
     }
 }
 

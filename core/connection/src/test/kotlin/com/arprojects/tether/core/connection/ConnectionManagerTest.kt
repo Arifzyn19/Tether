@@ -13,6 +13,7 @@ import com.arprojects.tether.core.model.VpsProfile
 import com.arprojects.tether.core.tunnel.TunnelClient
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
@@ -270,6 +271,74 @@ class ConnectionManagerTest {
             ),
             changes,
         )
+    }
+
+    @Test
+    fun `fingerprint yang belum disetujui meminta tindakan`() = runTest {
+        tunnel.failWith = TunnelError.HostKeyUnknown(HostKey("a", "AAAA"))
+        val manager = manager()
+        manager.connect()
+        assertEquals(problem(ConnectionProblem.HostKeyNotApproved), manager.current())
+    }
+
+    @Test
+    fun `koneksi yang terus putus seketika tidak mengulang dari jeda terpendek`() = runTest {
+        val manager = manager()
+        manager.connect()
+        repeat(6) {
+            manager.current()
+            tunnel.drop(TunnelError.ConnectionLost)
+            while (manager.current() !is ConnectionState.Connected) advanceTimeBy(1.seconds)
+        }
+        tunnel.drop(TunnelError.ConnectionLost)
+        manager.current()
+        advanceTimeBy(10.seconds)
+        assertEquals(ConnectionState.Reconnecting(TunnelError.ConnectionLost), manager.current())
+    }
+
+    @Test
+    fun `putus setelah lama stabil disambung lagi dalam satu detik`() = runTest {
+        tunnel.failWith = TunnelError.HostUnreachable
+        val manager = manager()
+        manager.connect()
+        advanceTimeBy(10.minutes)
+        manager.current()
+        tunnel.failWith = null
+        advanceTimeBy(31.seconds)
+        assertTrue(manager.current() is ConnectionState.Connected)
+
+        advanceTimeBy(1.minutes)
+        tunnel.drop(TunnelError.ConnectionLost)
+        manager.current()
+        advanceTimeBy(1.seconds)
+        assertTrue(manager.current() is ConnectionState.Connected)
+    }
+
+    @Test
+    fun `putuskan saat menunggu WiFi menghentikan semuanya`() = runTest {
+        adb.isReady = false
+        adb.canRestoreWirelessDebugging = true
+        wifi.value = false
+        val manager = manager()
+        manager.connect()
+        advanceTimeBy(1.minutes)
+        assertEquals(ConnectionState.WaitingForWifi, manager.current())
+        manager.disconnect()
+        wifi.value = true
+        advanceTimeBy(1.minutes)
+        assertEquals(ConnectionState.Disconnected, manager.current())
+        assertEquals(0, adb.enables)
+        assertEquals(0, tunnel.attempts)
+    }
+
+    @Test
+    fun `sambungkan dua kali hanya membuka satu tunnel`() = runTest {
+        val manager = manager()
+        manager.connect()
+        manager.current()
+        manager.connect()
+        manager.current()
+        assertEquals(1, tunnel.open)
     }
 
     private fun problem(problem: ConnectionProblem) = ConnectionState.ActionRequired(problem)

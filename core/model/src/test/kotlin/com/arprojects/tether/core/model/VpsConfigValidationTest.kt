@@ -44,7 +44,32 @@ class VpsConfigValidationTest {
     fun `port remote harus di atas port istimewa`() {
         assertNull(parseRemotePort("1023"))
         assertEquals(1024, parseRemotePort("1024"))
+        assertEquals(65535, parseRemotePort("65535"))
+        assertNull(parseRemotePort("65536"))
     }
+
+    @Test
+    fun `semua isian yang salah dilaporkan sekaligus`() =
+        assertEquals(VpsField.entries.toSet(), invalidFields(host = "", port = "", username = ""))
+
+    @Test
+    fun `batas panjang host dan username`() {
+        assertEquals(emptySet<VpsField>(), invalidFields(host = "a".repeat(63), username = "a".repeat(32)))
+        assertEquals(
+            setOf(VpsField.Host, VpsField.Username),
+            invalidFields(host = "a".repeat(64), username = "a".repeat(33)),
+        )
+    }
+
+    @Test
+    fun `alamat hanya menampilkan port yang tidak bawaan`() {
+        assertEquals("tether@vps", VpsConfig("vps", 22, "tether").address)
+        assertEquals("tether@vps:2222", VpsConfig("vps", 2222, "tether").address)
+    }
+
+    @Test
+    fun `perintah adb memakai loopback dan port remote`() =
+        assertEquals("adb connect 127.0.0.1:20000", VpsConfig("vps", 22, "tether", 20000).adbCommand)
 
     private fun invalidFields(
         host: String = "vps.example.com",
