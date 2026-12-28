@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="setup_title">Setup</string>
+    <string name="setup_step">Langkah %1$d/%2$d</string>
+    <string name="setup_step_description" tools:ignore="PluralsCandidate">Langkah %1$d dari %2$d</string>
+
+    <string name="setup_form_title">Alamat VPS</string>
+    <string name="setup_form_host">Host atau IP</string>
+    <string name="setup_form_host_error">Isi nama host atau alamat IP saja, tanpa http.</string>
+    <string name="setup_form_port">Port SSH</string>
+    <string name="setup_form_port_error">Port harus antara 1 dan 65535.</string>
+    <string name="setup_form_username">Username</string>
+    <string name="setup_form_username_hint">Sebaiknya pakai akun khusus. Akun yang belum ada akan dibuat tanpa akses login.</string>
+    <string name="setup_form_username_error">Pakai huruf kecil, angka, tanda hubung, atau garis bawah.</string>
+    <string name="setup_form_next">Lanjut</string>
+
+    <string name="setup_install_title">Pasang key di VPS</string>
+    <string name="setup_install_body">Jalankan perintah ini di VPS dengan akun yang punya akses sudo. Isinya memasang key HP ini di akun %1$s, membatasinya ke port %2$s di loopback, dan menambah setelan SSH khusus akun itu agar port cepat lepas saat koneksi putus.</string>
+    <string name="setup_install_test">Tes koneksi</string>
+    <string name="setup_install_testing">Mengetes koneksi</string>
+    <string name="setup_install_key_rejected">VPS menolak key. Jalankan perintah di atas, lalu tes lagi.</string>
+    <string name="setup_install_port_busy">Port %1$s di VPS tidak bisa dibuka. Pastikan perintah di atas sudah dijalankan dan port itu tidak dipakai, lalu tes lagi.</string>
+
+    <string name="setup_host_key_title">Cocokkan fingerprint</string>
+    <string name="setup_host_key_body">Pastikan fingerprint ini sama dengan milik VPS sebelum menyetujuinya.</string>
+    <string name="setup_host_key_check">Lihat fingerprint di VPS</string>
+    <string name="setup_host_key_approve">Setujui dan lanjutkan</string>
+    <string name="setup_host_key_changed_title">Identitas VPS berubah</string>
+    <string name="setup_host_key_changed_body">Ini wajar jika VPS baru dipasang ulang. Jika tidak, bisa jadi ada yang menyamar sebagai VPS kamu. Jangan setujui sebelum cocok.</string>
+    <string name="setup_host_key_old">Sebelumnya</string>
+    <string name="setup_host_key_new">Sekarang</string>
+    <string name="setup_host_key_approve_new">Setujui fingerprint baru</string>
+    <string name="setup_host_key_reject">Batalkan</string>
+
+    <string name="setup_adb_title">Pasangkan debugging</string>
+    <string name="setup_adb_guide_wifi">1. Sambungkan HP ke WiFi.</string>
+    <string name="setup_adb_guide_developer">2. Buka opsi pengembang. Jika belum ada, ketuk Nomor build tujuh kali di Tentang ponsel.</string>
+    <string name="setup_adb_guide_toggles">3. Nyalakan Debugging USB dan Debugging nirkabel.</string>
+    <string name="setup_adb_guide_why">Debugging USB menjaga ADB tetap hidup saat HP berpindah ke data seluler. Kabel tidak diperlukan.</string>
+    <string name="setup_adb_start">Mulai pairing</string>
+    <string name="setup_adb_open_options">Buka opsi pengembang</string>
+    <string name="setup_adb_already_paired">Sudah pernah pairing</string>
+    <string name="setup_adb_waiting_title">Masukkan kode pairing</string>
+    <string name="setup_adb_waiting_open">1. Di Debugging nirkabel, pilih sambungkan perangkat dengan kode. Biarkan dialognya terbuka.</string>
+    <string name="setup_adb_waiting_reply">2. Tarik panel notifikasi, lalu balas notifikasi Tether dengan 6 angka kodenya.</string>
+    <string name="setup_adb_cancel">Batalkan</string>
+    <string name="setup_adb_working">Mengaktifkan ADB</string>
+    <string name="setup_adb_working_body">Debugging di HP dimulai ulang sebentar. Biasanya selesai dalam beberapa detik.</string>
+    <string name="setup_adb_failed_title">ADB belum aktif</string>
+    <string name="setup_adb_port">Port Debugging nirkabel</string>
+    <string name="setup_adb_port_auto">otomatis</string>
+    <string name="setup_adb_port_hint">Isi hanya jika tidak ditemukan otomatis. Angkanya ada di belakang alamat IP pada layar Debugging nirkabel.</string>
+    <string name="setup_adb_retry">Coba lagi</string>
+    <string name="setup_adb_notifications_title">Izinkan notifikasi</string>
+    <string name="setup_adb_notifications_body">Kode pairing diisi lewat notifikasi, karena dialognya tertutup saat kamu pindah aplikasi.</string>
+    <string name="setup_adb_notifications_action">Buka setelan notifikasi</string>
+
+    <string name="setup_finish_title">Siap disambungkan</string>
+    <string name="setup_finish_usb_off">Debugging USB masih mati, jadi ADB ikut mati saat WiFi lepas. Nyalakan agar bisa dipakai lewat data seluler.</string>
+    <string name="setup_finish_wifi">Port 5555 di HP ini sekarang juga terbuka untuk perangkat di WiFi yang sama. Setiap perangkat baru tetap harus kamu setujui di layar. Port ini bisa dimatikan di Pengaturan.</string>
+    <string name="setup_finish_install">Pasang adb di VPS Debian atau Ubuntu</string>
+    <string name="setup_finish_connect">Setelah tersambung, jalankan di VPS</string>
+    <string name="setup_finish_approve">Saat perintah itu pertama kali dijalankan, setujui izin debugging yang muncul di layar HP.</string>
+    <string name="setup_finish_action">Sambungkan</string>
+</resources>

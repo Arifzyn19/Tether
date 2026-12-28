@@ -22,6 +22,7 @@ private val GeistMono = FontFamily(
 @Immutable
 data class TetherTypography(
     val display: TextStyle,
+    val headline: TextStyle,
     val title: TextStyle,
     val body: TextStyle,
     val label: TextStyle,
@@ -38,6 +39,13 @@ internal val DefaultTetherTypography = TetherTypography(
         fontSize = 36.sp,
         lineHeight = 1.15.em,
         letterSpacing = (-0.03).em,
+    ),
+    headline = TextStyle(
+        fontFamily = Geist,
+        fontWeight = FontWeight.Medium,
+        fontSize = 24.sp,
+        lineHeight = 32.sp,
+        letterSpacing = (-0.02).em,
     ),
     title = TextStyle(
         fontFamily = Geist,

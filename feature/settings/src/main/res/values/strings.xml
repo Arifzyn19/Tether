@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_vps">VPS</string>
+    <string name="settings_vps_empty">Belum diisi</string>
+    <string name="settings_remote_port">Port remote</string>
+    <string name="settings_reset">Reset</string>
+    <string name="settings_reset_summary">Hapus VPS dan key dari HP ini</string>
+    <string name="settings_cancel">Batal</string>
+    <string name="settings_close">Tutup</string>
+
+    <string name="settings_auto_start">Mulai otomatis</string>
+    <string name="settings_auto_start_summary">Sambungkan sendiri setelah HP menyala</string>
+
+    <string name="settings_restore">Pulihkan ADB</string>
+    <string name="settings_restore_on">Debugging nirkabel dinyalakan sendiri bila perlu</string>
+    <string name="settings_restore_off">Setelah restart, nyalakan Debugging nirkabel sendiri</string>
+    <string name="settings_restore_title">Izinkan memulihkan ADB?</string>
+    <string name="settings_restore_why">Setiap HP restart, Android mematikan Debugging nirkabel. Dengan izin WRITE_SECURE_SETTINGS, Tether bisa menyalakannya lagi saat menyambung, selama HP ada di WiFi.</string>
+    <string name="settings_restore_scope">Izin ini membuka akses ke setelan sistem yang dilindungi. Tether hanya memakainya untuk Debugging nirkabel. Izin diberikan lewat ADB di HP ini dan bisa dicabut.</string>
+    <string name="settings_restore_manual">Tanpa izin ini, setelah restart nyalakan Debugging nirkabel sendiri, lalu tekan Sambungkan.</string>
+    <string name="settings_restore_confirm">Izinkan</string>
+    <string name="settings_restore_working">Memberi izin</string>
+    <string name="settings_restore_dismiss">Nanti saja</string>
+    <string name="settings_restore_granted">Izin sudah diberikan. Di WiFi yang belum dipercaya, Android tetap meminta persetujuanmu dulu di layar.</string>
+    <string name="settings_restore_revoke">Untuk mencabutnya, jalankan perintah ini di VPS saat tersambung.</string>
+
+    <string name="settings_battery">Optimasi baterai</string>
+    <string name="settings_battery_on">Aktif, koneksi bisa mati saat layar mati</string>
+    <string name="settings_battery_off">Tether boleh berjalan terus</string>
+
+    <string name="settings_log">Log</string>
+    <string name="settings_log_summary">Riwayat koneksi di HP ini</string>
+    <string name="log_empty">Belum ada catatan.</string>
+
+    <string name="battery_status_restricted">Android masih membatasi Tether, jadi koneksi bisa mati saat layar mati.</string>
+    <string name="battery_status_unrestricted">Android sudah mengizinkan Tether berjalan terus.</string>
+    <string name="battery_brand_intro">Beberapa merek punya pembatasan tambahan. Ikuti langkah untuk merek HP kamu. Nama menunya bisa sedikit berbeda.</string>
+    <string name="battery_allow">Izinkan berjalan terus</string>
+    <string name="battery_open_app_info">Buka info aplikasi</string>
+    <string name="battery_own_brand">%1$s (HP ini)</string>
+    <string name="battery_xiaomi">Xiaomi, Redmi, POCO</string>
+    <string name="battery_xiaomi_autostart">Info aplikasi, nyalakan Mulai otomatis.</string>
+    <string name="battery_xiaomi_saver">Info aplikasi, Penghemat baterai, pilih Tanpa pembatasan.</string>
+    <string name="battery_oppo">Oppo, Realme</string>
+    <string name="battery_oppo_autostart">Info aplikasi, nyalakan Izinkan mulai otomatis.</string>
+    <string name="battery_oppo_background">Info aplikasi, Penggunaan baterai, izinkan aktivitas latar belakang.</string>
+    <string name="battery_vivo">Vivo, iQOO</string>
+    <string name="battery_vivo_autostart">Pengaturan, Aplikasi, Mulai otomatis, nyalakan untuk Tether.</string>
+    <string name="battery_vivo_background">Pengaturan, Baterai, Manajemen konsumsi daya latar belakang, izinkan untuk Tether.</string>
+    <string name="battery_samsung">Samsung</string>
+    <string name="battery_samsung_unrestricted">Info aplikasi, Baterai, pilih Tidak dibatasi.</string>
+    <string name="battery_samsung_sleep">Pengaturan, Baterai, Batas penggunaan latar belakang, tambahkan Tether ke Aplikasi tidak pernah tidur.</string>
+    <string name="battery_lock_recents">Buka daftar aplikasi terbaru, lalu kunci Tether.</string>
+
+    <string name="settings_remote_port_body">Port di VPS yang dipakai adb. Setelah diganti, perintah pemasangan harus dijalankan ulang di VPS.</string>
+    <string name="settings_remote_port_error">Port harus antara 1024 dan 65535.</string>
+    <string name="settings_remote_port_save">Simpan</string>
+
+    <string name="settings_reset_title">Reset Tether?</string>
+    <string name="settings_reset_body">Koneksi diputus, lalu VPS dan key dihapus dari HP ini. Key di VPS dan izin debugging Tether di HP ini tidak ikut terhapus. Salin dan jalankan perintah ini di VPS untuk mencabutnya.</string>
+    <string name="settings_reset_confirm">Reset</string>
+
+    <string name="settings_adb_setup">Siapkan ADB</string>
+    <string name="settings_adb_off_summary">Port 5555 tertutup</string>
+    <string name="settings_adb_turn_off">Matikan ADB TCP</string>
+    <string name="settings_adb_on_summary">Port 5555 terbuka, juga untuk perangkat di WiFi yang sama</string>
+    <string name="settings_adb_title">Matikan ADB TCP?</string>
+    <string name="settings_adb_body">Koneksi ke VPS diputus dan port 5555 ditutup. Perangkat lain di WiFi yang sama tidak bisa lagi mencoba menyambung ke port itu. Menyambungkan lagi nanti membutuhkan WiFi dan Debugging nirkabel.</string>
+    <string name="settings_adb_confirm">Matikan</string>
+    <string name="settings_adb_working">Mematikan</string>
+</resources>

@@ -1,20 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_settings">Pengaturan</string>
-
-    <string name="home_status_not_configured">Belum disetel</string>
-    <string name="home_status_disconnected">Terputus</string>
-    <string name="home_status_preparing_adb">Menyiapkan ADB</string>
-    <string name="home_status_connecting_vps">Menghubungkan VPS</string>
-    <string name="home_status_connected">Tersambung</string>
-    <string name="home_status_reconnecting">Menyambung ulang</string>
-    <string name="home_status_action_required">Butuh tindakan</string>
-
-    <string name="home_not_configured_hint">Siapkan VPS dan izin ADB sekali. Setelah itu cukup satu tombol.</string>
+    <string name="home_not_configured_hint">Siapkan VPS sekali. Setelah itu cukup satu tombol.</string>
     <string name="home_run_on_vps">Jalankan di VPS</string>
-
-    <string name="home_problem_key_rejected">VPS menolak key dari HP ini.</string>
-    <string name="home_problem_host_key_changed">Identitas VPS berubah, jadi koneksi diblokir.</string>
+    <string name="home_approve_debugging">Saat pertama kali, setujui izin debugging untuk VPS di layar HP ini.</string>
 
     <string name="home_action_setup">Mulai</string>
     <string name="home_action_connect">Sambungkan</string>
@@ -22,4 +11,7 @@
     <string name="home_action_disconnect">Putuskan</string>
     <string name="home_action_reinstall_key">Pasang ulang key</string>
     <string name="home_action_check_fingerprint">Periksa fingerprint</string>
+    <string name="home_action_allow_notifications">Izinkan notifikasi</string>
+    <string name="home_action_open_developer_options">Buka opsi pengembang</string>
+    <string name="home_action_setup_adb">Siapkan ADB</string>
 </resources>
