@@ -47,6 +47,7 @@ Konfigurasi build bersama ada di `build-logic` (plugin `tether.*`), versi di `gr
 - Jangan pakai `Channel.reject` dari sshj: pesannya cacat dan OpenSSH memutus seluruh sesi. Lihat `LocalServiceForwarder`.
 - OpenSSH bawaan bisa menahan port remote berjam-jam setelah HP hilang mendadak. Skrip di `VpsScripts` memasang `ClientAliveInterval` khusus akun Tether; user sendiri yang menjalankannya.
 - `ClientAliveInterval` baru bekerja jika VPS diam. `adb connect` yang diulang-ulang ke port mati menahan port itu terus.
+- SSH tidak menyebutkan alasan penolakan bind, jadi `RemotePortBusy` bisa juga berarti forwarding dilarang. `ConnectionEngine` baru berhenti setelah 30 menit ditolak terus; jangan dipersingkat, karena sesi macet bisa menahan port sekitar 15 menit.
 - Jangan pakai `AbsAdbConnectionManager`, `AdbStream.open` tanpa batas waktu, atau `Builder.connect` dari libadb-android; ketiganya cacat. `LibadbClient` menilai hasil dari port TCP, bukan dari balasan library.
 - libadb-android menyimpan konteks TLS secara statis bersama key pertama, jadi key ADB tidak boleh diganti selama proses hidup. Karena itu Reset tidak menghapusnya.
 - `PairingConnectionCtx.close` hanya boleh dipanggil sekali; dua kali merusak memori native.

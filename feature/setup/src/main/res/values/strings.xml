@@ -19,7 +19,7 @@
     <string name="setup_install_test">Tes koneksi</string>
     <string name="setup_install_testing">Mengetes koneksi</string>
     <string name="setup_install_key_rejected">VPS menolak key. Jalankan perintah di atas, lalu tes lagi.</string>
-    <string name="setup_install_port_busy">Port %1$s di VPS tidak bisa dibuka. Pastikan perintah di atas sudah dijalankan dan port itu tidak dipakai, lalu tes lagi.</string>
+    <string name="setup_install_port_busy">Port %1$s di VPS tidak bisa dibuka. Pastikan perintah di atas sudah dijalankan port itu tidak dipakai, dan SSH di VPS mengizinkan port forwarding, lalu tes lagi.</string>
 
     <string name="setup_host_key_title">Cocokkan fingerprint</string>
     <string name="setup_host_key_body">Pastikan fingerprint ini sama dengan milik VPS sebelum menyetujuinya.</string>

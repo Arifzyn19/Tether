@@ -218,6 +218,8 @@ private val ConnectionProblem.action: Int
         ConnectionProblem.HostKeyChanged,
         -> R.string.home_action_check_fingerprint
 
+        ConnectionProblem.RemotePortRefused -> R.string.home_action_check_vps
+
         ConnectionProblem.NotificationsDisabled -> R.string.home_action_allow_notifications
 
         ConnectionProblem.AdbNotReady(AdbError.ServiceNotFound) -> R.string.home_action_open_developer_options
@@ -233,6 +235,7 @@ private class HomePreviewStates : PreviewParameterProvider<HomeUiState> {
         ConnectionState.Connected(sinceMillis = 0),
         ConnectionState.Reconnecting(TunnelError.RemotePortBusy(15555)),
         ConnectionState.ActionRequired(ConnectionProblem.HostKeyChanged),
+        ConnectionState.ActionRequired(ConnectionProblem.RemotePortRefused),
         ConnectionState.ActionRequired(ConnectionProblem.AdbNotReady(AdbError.ServiceNotFound)),
     ).map { connection ->
         if (connection == ConnectionState.NotConfigured) {

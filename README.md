@@ -96,6 +96,7 @@ Jika tidak tersambung, buka **Pengaturan > Log**.
 | Butuh tindakan setelah HP restart | Android mematikan Debugging nirkabel setiap restart. Nyalakan lagi, atau izinkan **Pulihkan ADB**. |
 | Menunggu WiFi | Debugging nirkabel hanya bisa dinyalakan saat HP ada di WiFi. |
 | Port di VPS masih dipakai sesi lama | Biasanya lepas dalam dua menit. Jangan ulangi `adb connect` sebelum status Tersambung, karena itu menahan portnya. |
+| VPS terus menolak membuka port | Port dipakai program lain, atau SSH di VPS melarang port forwarding. Jalankan `sudo sshd -T -C user=tether,host=localhost,addr=127.0.0.1` dan pastikan `allowtcpforwarding` bernilai `yes`, `all`, atau `remote`. Ganti `tether` dengan username yang kamu pakai. |
 | ADB mati saat pindah ke data seluler | Nyalakan Debugging USB. Kabel tidak diperlukan. |
 
 ## Keamanan

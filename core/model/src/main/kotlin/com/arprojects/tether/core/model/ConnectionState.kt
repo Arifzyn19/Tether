@@ -21,6 +21,9 @@ sealed interface ConnectionProblem {
     data object KeyMissing : ConnectionProblem
     data object HostKeyNotApproved : ConnectionProblem
     data object HostKeyChanged : ConnectionProblem
+
+    /** VPS terlalu lama menolak membuka port remote, jadi penyebabnya bukan lagi sesi lama. */
+    data object RemotePortRefused : ConnectionProblem
     data object NotificationsDisabled : ConnectionProblem
     data class AdbNotReady(val error: AdbError) : ConnectionProblem
 }

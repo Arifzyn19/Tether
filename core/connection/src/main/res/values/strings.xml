@@ -20,6 +20,7 @@
     <string name="connection_problem_key_missing">Key di HP ini tidak ada atau tidak bisa dibaca.</string>
     <string name="connection_problem_host_key_not_approved">Fingerprint VPS belum disetujui.</string>
     <string name="connection_problem_host_key_changed">Identitas VPS berubah, jadi koneksi diblokir.</string>
+    <string name="connection_problem_remote_port_refused">VPS terus menolak membuka port. Mungkin port itu dipakai program lain, atau setelan SSH di VPS melarang port forwarding.</string>
     <string name="connection_problem_notifications_disabled">Izinkan notifikasi agar koneksi selalu terlihat dan bisa diputus.</string>
 
     <string name="adb_error_service_not_found">Debugging nirkabel mati, biasanya karena HP baru restart. Sambungkan HP ke WiFi, nyalakan Debugging nirkabel, lalu coba lagi.</string>

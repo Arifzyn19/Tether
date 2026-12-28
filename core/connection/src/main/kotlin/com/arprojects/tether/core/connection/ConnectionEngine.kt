@@ -8,6 +8,8 @@ import com.arprojects.tether.core.model.ConnectionState
 import com.arprojects.tether.core.model.SshKeyPair
 import com.arprojects.tether.core.model.TunnelError
 import com.arprojects.tether.core.tunnel.TunnelClient
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
@@ -22,6 +24,12 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /** Koneksi yang putus lebih cepat dari ini dianggap gagal, agar backoff tidak terus kembali ke nol. */
 private val StableConnection = 30.seconds
+
+/**
+ * Sesi lama yang macet bisa memegang port sampai TCP di VPS menyerah, sekitar 15 menit. Batasnya jauh di atas itu
+ * agar koneksi tanpa pengawasan tidak berhenti padahal akan pulih sendiri.
+ */
+private val RemotePortRefusalLimit = 30.minutes
 private val WifiCheckTimeout = 1.seconds
 
 internal class ConnectionEngine(
@@ -53,8 +61,10 @@ internal class ConnectionEngine(
         onState: (ConnectionState) -> Unit,
     ): ConnectionProblem {
         var failures = 0
+        var portRefusedSince: Long? = null
         while (true) {
             if (network.value == null) {
+                portRefusedSince = null
                 onState(ConnectionState.Reconnecting(TunnelError.NoNetwork))
                 network.first { it != null }
                 onState(ConnectionState.ConnectingVps)
@@ -73,13 +83,16 @@ internal class ConnectionEngine(
             }
             if (error == null) {
                 failures = 0
+                portRefusedSince = null
                 onState(ConnectionState.Reconnecting(TunnelError.ConnectionLost))
                 continue
             }
             error.asProblem()?.let { return it }
+            portRefusedSince = if (error is TunnelError.RemotePortBusy) portRefusedSince ?: elapsedMillis() else null
+            if (portRefusedSince.isOlderThan(RemotePortRefusalLimit)) return ConnectionProblem.RemotePortRefused
 
             onState(ConnectionState.Reconnecting(error))
-            if (connectedAt.isStableUntil(elapsedMillis())) failures = 0
+            if (connectedAt.isOlderThan(StableConnection)) failures = 0
             withTimeoutOrNull(backoff.delayFor(failures++)) { network.first { it != currentNetwork } }
         }
     }
@@ -127,10 +140,10 @@ internal class ConnectionEngine(
             change.onAwait { null }
         }.also { coroutineContext.cancelChildren() }
     }
-}
 
-private fun Long?.isStableUntil(now: Long): Boolean =
-    this != null && now - this >= StableConnection.inWholeMilliseconds
+    private fun Long?.isOlderThan(age: Duration): Boolean =
+        this != null && elapsedMillis() - this >= age.inWholeMilliseconds
+}
 
 private fun TunnelError.asProblem(): ConnectionProblem? = when (this) {
     TunnelError.KeyRejected -> ConnectionProblem.KeyRejected

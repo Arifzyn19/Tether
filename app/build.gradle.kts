@@ -16,8 +16,8 @@ android {
 
     defaultConfig {
         applicationId = "com.arprojects.tether"
-        versionCode = 2
-        versionName = "1.0.0"
+        versionCode = 3
+        versionName = "1.0.1"
     }
 
     packaging.resources.excludes += "META-INF/versions/9/OSGI-INF/MANIFEST.MF"
